@@ -18,5 +18,3 @@ Open the app, then Settings, "How to connect my own Sheet". `Code.gs` is the scr
 ## Pictures
 
 `prayer.webp` is cut from an old painting signed F. Zonaro. `warrior.webp` is original to this app.
-
-The small Arabic word is drawn from the Aref Ruqaa font (SIL Open Font License).
