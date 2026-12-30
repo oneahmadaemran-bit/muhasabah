@@ -144,7 +144,11 @@ nav button:hover{color:var(--ink)}
 }
 #art{display:none}
 /* calm look: the chosen colour melts into the page */
-[data-look=calm] #v-today{position:relative;isolation:isolate}
+[data-look=calm] #v-today{isolation:isolate}
+/* film grain over the front page, light and dark specks */
+#v-today{position:relative}body:has(#v-today:not([hidden])):after{content:"";position:fixed;z-index:1;inset:0;pointer-events:none;background:url(grain.png) 0 0/190px;opacity:.9}
+[data-look=calm] body:has(#v-today:not([hidden])):after{opacity:.6}
+.times{list-style:none;margin:14px 0 0;padding:0}.times li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
 [data-look=calm] #v-today:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:min(100%,760px);--g:var(--a-d,#ffc93f);background:radial-gradient(120% 62% at 82% 0,color-mix(in srgb,var(--g) 38%,#fff) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--g) 66%,var(--bg)) 0,color-mix(in srgb,var(--g) 34%,var(--bg)) 42%,var(--bg) 100%)}
 [data-look=calm] #sun{background:#fff;box-shadow:0 0 0 13px rgba(255,255,255,.28),0 0 0 28px rgba(255,255,255,.14)}[data-look=calm] .night #sun{background:none;box-shadow:inset -15px -7px 0 2px #fff}
 [data-look=calm] #since{color:var(--ink)}[data-look=calm] #v-today .card{background:color-mix(in srgb,var(--card) 88%,transparent)}
@@ -377,7 +381,8 @@ const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())}
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(' ','\u00a0');
 const dlab=(t,o)=>new Date(t).toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
 const dur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?(m%60?h+'h '+m%60+'m':h+'h'):m+'m'};
-const total=(a,c)=>a.reduce((n,r)=>n+(!c||r.cat===c?r.min:0),0);
+// two records can share the same minutes, those minutes count once
+const total=(a,c)=>{let n=0,e=0;for(const r of a.filter(r=>!c||r.cat===c).sort((x,y)=>x.s-y.s)){const z=end(r);if(z>e){n+=z-Math.max(e,r.s);e=z}}return Math.round(n/MIN)};
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Copy was blocked. Select the text and copy it by hand.')}}
 
@@ -499,7 +504,7 @@ function gAmt(g,text){           // "read 10 pages" gives 10 when the unit is pa
 const autoGoals=(text,act)=>Object.fromEntries(cfg.goals.filter(g=>gHit(g,text,act)).map(g=>[g.id,gAmt(g,text)]));
 const gRows=(g,a,b)=>live().filter(r=>r.g&&g.id in r.g&&r.s>=a&&r.s<b);
 const gDays=(g,a,b)=>new Set(gRows(g,a,b).map(r=>day0(r.s))).size;
-const gSum=(g,a,b)=>gRows(g,a,b).reduce((n,r)=>n+(isHours(g)?r.min/60:+r.g[g.id]||0),0);
+const gSum=(g,a,b)=>isHours(g)?total(gRows(g,a,b))/60:gRows(g,a,b).reduce((n,r)=>n+(+r.g[g.id]||0),0);
 const n1=x=>String(Math.round(x*10)/10);
 const nice=t=>dlab(t,{day:'numeric',month:'short',year:'numeric'});
 function dayspan(first){const t=day0(Date.now()),s=Math.max(addDays(t,-27),day0(first));return{s,n:Math.round((t-s)/DAY)+1}}
@@ -521,7 +526,7 @@ function trajectory(g){
 }
 function drawHabits(){
   const d=day0(Date.now()),w=week0(d);
-  $('habits').innerHTML=cfg.goals.length?`<ul class="hab" aria-label="Today's habits">${cfg.goals.map(g=>{const y=gDays(g,d,d+DAY),c=gDays(g,w,addDays(w,7));return `<li class="${y?'done':''}"><button data-h="${g.id}" aria-label="${esc(g.name)}, ${y?'done today':'not done yet, tap to record it'}, ${c} of ${g.n} this week"><span><i class="box" aria-hidden="true">${y?'&#10003;':''}</i>${esc(g.name)}</span></button></li>`}).join('')}</ul>`:'';
+  $('habits').innerHTML=cfg.goals.length?`<ul class="hab" aria-label="Today's habits">${cfg.goals.map(g=>{const y=gRows(g,d,d+DAY).length,c=gDays(g,w,addDays(w,7));return `<li class="${y?'done':''}"><button data-h="${g.id}" aria-label="${esc(g.name)}, ${y?'done '+(y>1?y+' times ':'')+'today':'not done yet, tap to record it'}, ${c} of ${g.n} this week"><span><i class="box" aria-hidden="true">${y?'&#10003;':''}</i>${esc(g.name)}${y>1?` <b class="num">\u00d7${y}</b>`:''}</span></button></li>`}).join('')}</ul>`:'';
 }
 $('habits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const g=cfg.goals.find(x=>x.id===b.dataset.h),d=day0(Date.now()),r=gRows(g,d,d+DAY).pop();r?openOld(r.id):openNew(g.name,Date.now())};
 function pace(){const a=live();if(!a.length)return null;const w=dayspan(a[0].s);return w.n<7?{n:w.n}:{n:w.n,c:Object.keys(CATS).map(k=>[k,total(a.filter(r=>r.s>=w.s),k)/w.n]).filter(x=>x[1])}}
@@ -667,8 +672,9 @@ function drawEd(){
   const m=+$('e-min').value||0;if(ed.fwd)ed.e=ed.s0+m*MIN;
   const st=ed.fwd?ed.s0:ed.e-m*MIN;
   if(document.activeElement!==$('e-from'))$('e-from').value=hm(st);$('b-to').hidden=ed.run;$('b-run').hidden=!ed.run;
+  const same=ed.run?[]:live().filter(x=>x.id!==ed.id&&x.id!==ed.trim&&x.s<ed.e-MIN/2&&end(x)>st+MIN/2);
   $('e-time').textContent=ed.run?'':dur(m);
-  $('e-note').textContent=!ed.id&&!ed.gap&&!ed.heard&&!ed.touched.end&&!ed.touched.min?'I am not sure about the time, so this is my guess.':ed.fwd&&!ed.run&&ed.e>Date.now()+MIN?`It stops by itself at ${clock(ed.e)}.`:'';
+  $('e-note').textContent=!ed.id&&!ed.gap&&!ed.heard&&!ed.touched.end&&!ed.touched.min?'I am not sure about the time, so this is my guess.':ed.fwd&&!ed.run&&ed.e>Date.now()+MIN?`It stops by itself at ${clock(ed.e)}.`:same.length?`You also have ${same.length===1?`"${same[0].sum}"`:same.length+' records'} at this time. ${same.length===1?'Both':'All'} are kept.`:'';
   $('e-heard').textContent=$('e-raw').value;$('b-heard').hidden=ed.typed||!!ed.id;
   const tk=cfg.goals.filter(g=>g.id in ed.g).map(g=>g.name);
   $('e-tick').textContent=tk.length?'\u2713 '+tk.join(', '):'';
@@ -710,12 +716,8 @@ $('e-ok').onclick=()=>{
   const m=Math.round(+$('e-min').value),raw=$('e-raw').value.trim(),bad=x=>{$('e-err').textContent=x;$('e-err').hidden=false;$('e-err').scrollIntoView({block:'nearest'})};
   if(!raw&&!$('e-sum').value.trim())return bad('Say or type what you did.');
   if(!(m>=1))return bad('Enter at least 1 minute.');
-  const S=Math.round(ed.fwd?ed.s0:ed.e-m*MIN),E=ed.run?Date.now():S+m*MIN,hit=live().filter(x=>x.id!==ed.id&&x.id!==ed.trim&&x.s<E-MIN/2&&end(x)>S+MIN/2);
-  if(!ed.cat)return bad('Pick a type, such as Work or Rest.');
+    if(!ed.cat)return bad('Pick a type, such as Work or Rest.');
   if(ed.run)$('e-min').value=Math.max(1,Math.round((Date.now()-ed.s0)/MIN));
-  if(hit.length){if(!confirm(`You already have ${hit.length===1?`"${hit[0].sum}"`:hit.length+' records'} at that time. Replace that time with this one?`))return;
-    for(const x of hit){const e0=end(x);x.u=Date.now();x.syn=false;
-      if(x.s<S-MIN/2)x.min=Math.max(1,Math.round((S-x.s)/MIN));else if(e0>E+MIN/2){x.min=Math.max(1,Math.round((e0-E)/MIN));x.s=E}else if(cfg.linked)x.del=true;else rows=rows.filter(y=>y!==x);delete x.live}}
   const r={id:ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),s:Math.round(ed.fwd?ed.s0:ed.e-m*MIN),min:m,cat:ed.cat,act:ed.act,sum:$('e-sum').value.trim()||summarise(raw,ed.act),raw,g:ed.g,u:Date.now(),syn:false,...(ed.run?{live:true}:{})};
   // starting something new ends what was still going
   const o=ed.trim&&rows.find(x=>x.id===ed.trim);if(o&&(o.live||end(o)>r.s)){Object.assign(o,{min:Math.max(1,Math.round((r.s-o.s)/MIN)),u:Date.now(),syn:false});delete o.live}
@@ -723,7 +725,8 @@ $('e-ok').onclick=()=>{
   rows=rows.filter(x=>x.id!==r.id).concat(r);
   if(!saveRows())return;
   const tick=cfg.goals.filter(g=>g.id in ed.g).map(g=>g.name).join(', ');
-  $('d-edit').close();draw();toast(tick?`Nice. ${tick} is ticked for today.`:ed.run?'Started. Tap Finish when you are done.':`Saved. ${dur(m)} of ${ed.act==='Other'?CATS[ed.cat].toLowerCase():ed.act.toLowerCase()}.`);sync();
+  const d0=day0(r.s),n=ed.act==='Other'?0:live().filter(x=>x.act===ed.act&&day0(x.s)===d0).length,nth=n>1&&d0===day0(Date.now())?` That makes ${n} times today.`:'';
+  $('d-edit').close();draw();toast(tick?`Nice. ${tick} is ticked for today.${nth}`:ed.run?'Started. Tap Finish when you are done.':`Saved. ${dur(m)} of ${ed.act==='Other'?CATS[ed.cat].toLowerCase():ed.act.toLowerCase()}.${nth}`);sync();
 };
 $('e-del').onclick=()=>{if(!confirm('Delete this record? This cannot be undone.'))return;
   const r=rows.find(x=>x.id===ed.id);if(cfg.linked)Object.assign(r,{del:true,syn:false,u:Date.now()});else rows=rows.filter(x=>x!==r);
@@ -767,7 +770,7 @@ function drawArt(min){
   <rect x="12" y="${Y}" width="352" height="${H-Y}" style="fill:var(--block)"/>
   <g transform="translate(350 ${Y+6}) rotate(90)"><text font-family="Archivo" font-weight="900" font-size="54" style="font-stretch:62%" fill="var(--ink)">MUHASABAH</text></g>
   ${figure}
-  <g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="33" style="font-stretch:66%${own?';paint-order:stroke;stroke:#171514;stroke-width:9px;stroke-linejoin:miter':''}">${ask.map((l,i)=>`<text x="${man?243:24}" y="${Y+(man?292:38)+i*30}">${l}</text>`).join('')}</g></svg>`;
+  <g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="33" style="font-stretch:66%${own?';paint-order:stroke;stroke:#171514;stroke-width:9px;stroke-linejoin:miter':''}">${ask.map((l,i)=>`<text x="${man?236:24}" y="${Y+(man?292:38)+i*30}">${l}</text>`).join('')}</g></svg>`;
   $('cap').textContent=min?`${dur(min)} recorded. The more you share, the more light there is.`:'Quiet so far. Tell me what you did.';
   const w=$('word').getBBox?.().width;if(w>1){const k=376/w;$('word').setAttribute('transform',`translate(${200-200*k} 0) scale(${k} 1)`)}
 }
@@ -789,10 +792,11 @@ function logHTML(list){
 }
 function drawNow(){tickLive();const r=running(),b=$('nowbox');b.hidden=!r;if(r)b.innerHTML=`<b>${esc(r.sum)}</b><span class="num">${dur(r.min)} so far</span><button class="btn" id="n-fin">Finish</button>`}
 $('nowbox').onclick=e=>{if(e.target.id!=='n-fin')return;tickLive();const r=running();if(!r)return;delete r.live;r.u=Date.now();r.syn=false;saveRows();draw();toast(`Done. ${dur(r.min)} of ${r.act==='Other'?CATS[r.cat].toLowerCase():r.act.toLowerCase()}.`);sync()};
+const timesHTML=l=>{const a=acts(l).filter(x=>x.n>1&&x.act!=='Other');return a.length?`<ul class="times">${a.map(x=>`<li><span>${esc(x.l.every(r=>r.sum===x.l[0].sum)?x.l[0].sum:x.act)}</span><b class="num">${x.n} times, ${dur(x.t)}</b></li>`).join('')}</ul>`:''};
 function drawToday(){
   drawNow();drawSlab();drawHabits();
   const d=day0(Date.now()),list=live().filter(r=>r.s>=d);
-  $('todaysum').innerHTML=list.length?`<h2>Your day so far</h2>${Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/Math.max(...Object.keys(CATS).map(x=>total(list,x)))*100}%"></i></div></div>`).join('')}`:'';
+  $('todaysum').innerHTML=list.length?`<h2>Your day so far</h2>${Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/Math.max(...Object.keys(CATS).map(x=>total(list,x)))*100}%"></i></div></div>`).join('')}${timesHTML(list)}`:'';
   drawArt(total(list));
   $('log').innerHTML=logHTML(list)
    ||'<li class="empty">Nothing here yet, and that is fine. Try saying "I read for 20 minutes" or "I had lunch with my family".</li>';
@@ -827,11 +831,12 @@ function buckets(list){
   else for(let a=wk;a<e;){const b=Math.min(e,addDays(a,mode==='week'?1:7));o.push(mode==='week'?{a,b,d:dlab(a,{weekday:'short'}),t:dlab(a,{weekday:'long',day:'numeric',month:'long'})}:{a,b,d:new Date(a).getDate()+'-'+new Date(b-1).getDate(),t:`${dlab(a,{day:'numeric',month:'long'})} to ${dlab(b-1,{day:'numeric',month:'long'})}`});a=b}
   return o.map(x=>({...x,l:list.filter(r=>r.s>=x.a&&r.s<x.b)}));
 }
-function acts(list){const m={};for(const r of list){const a=m[r.act]=m[r.act]||{act:r.act,n:0,t:0};a.n++;a.t+=r.min}return Object.values(m).sort((a,b)=>b.t-a.t)}
+function acts(list){const m={};for(const r of list){const a=m[r.act]=m[r.act]||{act:r.act,n:0,l:[]};a.n++;a.l.push(r)}return Object.values(m).map(a=>({...a,t:total(a.l)})).sort((a,b)=>b.t-a.t)}
 /* 20 weeks of days, one square each. Tap a square to see that day */
 function squares(){
   const t0=day0(Date.now()),first=addDays(week0(t0),-19*7),sum={};
-  for(const r of live())if(r.s>=first){const d=day0(r.s);sum[d]=(sum[d]||0)+r.min}
+  for(const r of live())if(r.s>=first)(sum[day0(r.s)]=sum[day0(r.s)]||[]).push(r);
+  for(const d in sum)sum[d]=total(sum[d]);
   let o='',n=0;for(let i=0;i<140;i++){const d=addDays(first,i);if(d>t0)break;const m=sum[d]||0;if(m)n++;const l=!m?0:m<60?1:m<180?2:m<360?3:4;
     o+=`<i class="q${l}${d===wk?' on':''}${d===t0?' now':''}" title="${dlab(d)}: ${m?dur(m):'nothing recorded'}"></i>`}
   return `<h2>Last 20 weeks</h2><div class="sq" id="sq" role="img" aria-label="${n} days recorded in the last 20 weeks">${o}</div><div class="sqk"><span>Less</span><i class="q0"></i><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><span>More</span></div>`;
@@ -839,7 +844,7 @@ function squares(){
 const catRows=list=>{const mx=Math.max(...Object.keys(CATS).map(x=>total(list,x)));return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/mx*100}%"></i></div></div>`).join('')};
 function dayHTML(){
   const list=pList(),done=cfg.goals.filter(g=>gDays(g,wk,addDays(wk,1)));
-  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:'<p class="soft">Nothing recorded on this day.</p>');
+  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${timesHTML(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:'<p class="soft">Nothing recorded on this day.</p>');
 }
 const goalLines=()=>cfg.goals.map(g=>{const e=Math.min(move(mode,wk,1),day0(Date.now())+DAY),a=Math.max(wk,day0(Math.min(g.since,...gRows(g,0,Infinity).map(r=>r.s)))),n=Math.round((e-a)/DAY);if(n<1)return'';const c=gDays(g,a,e);return `${g.name}: done on ${c} of ${n} day${n>1?'s':''}, goal ${g.n} a week.`}).filter(Boolean);
 const twoCol=box=>{const c=[...box.children].filter(x=>x.matches('.card,#inst'));if(c.length<2)return;const a=document.createElement('div'),b=document.createElement('div');c[0].before(a,b);const h=Math.ceil(c.length/2);c.forEach((x,i)=>(i<h?a:b).append(x))};
