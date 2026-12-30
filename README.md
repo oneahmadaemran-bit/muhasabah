@@ -17,4 +17,4 @@ Open the app, then Settings, "How to connect my own Sheet". `Code.gs` is the scr
 
 ## Pictures
 
-`prayer.webp` is cut from an old painting signed F. Zonaro. `hooded.webp` is cut from "Man Wearing a Burnous, Algeria" by Eugène Girardet, 1885, listed as public domain on Wikimedia Commons.
+`prayer.webp` is cut from an old painting signed F. Zonaro. `hooded.webp` is cut from "Man Wearing a Burnous, Algeria" by Eugène Girardet, 1885, listed as public domain on Wikimedia Commons. `splash.webp` is original to this app. The calligraphy in the Persian look is the word muhasabah, outlined from Noto Nastaliq Urdu (SIL Open Font License).
