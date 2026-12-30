@@ -200,8 +200,8 @@ nav button:hover{color:var(--ink)}
 @media(max-height:700px){.ask{font-size:44px!important}.said{font-size:22px!important;margin:12px 0}.hear .link{margin-bottom:44px!important}.hear{padding-top:24px!important}.hint{margin-top:44px!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Persian look: sand paper, a watercolour splash, thin drafting lines, and a word that crosses the picture */
-[data-persian][data-look=bold]{--bg:#e0cba5;--card:#e0cba5;--ink:#1d1712;--deep:#1d1712;--soft:#5b4a37;--line:#bda47a;--fill:#d1b98e;--accent:var(--a-l,#14757c);--askc:#f3e6c9}
-@media(prefers-color-scheme:dark){[data-persian][data-look=bold]{--bg:#0f1a1c;--card:#0f1a1c;--ink:#ecdcb9;--deep:#091011;--soft:#b9ab8c;--line:#3a4a49;--fill:#1d2c2e;--accent:var(--a-d,#1b8f96)}}
+[data-persian][data-look=bold]{--bg:#e0cba5;--card:#e0cba5;--ink:#1d1712;--deep:#1d1712;--soft:#5b4a37;--line:#bda47a;--fill:#d1b98e;--accent:var(--a-l,#14757c);--askc:#f3e6c9;--rim:#f6cf62}
+@media(prefers-color-scheme:dark){[data-persian][data-look=bold]{--bg:#0f1a1c;--card:#0f1a1c;--ink:#ecdcb9;--deep:#091011;--soft:#b9ab8c;--line:#3a4a49;--fill:#1d2c2e;--accent:var(--a-d,#1b8f96);--rim:#d9a531}}
 [data-persian][data-look=bold] :is(.f1,.f2){filter:url(#p1)}[data-persian][data-look=bold] .f1{filter:url(#p0)}[data-persian][data-look=bold] #cap{margin-top:14px}[data-persian][data-look=bold] .wrap .card{border-top-width:3px}
 #art .ln{fill:none;stroke:var(--ink);stroke-width:1.1}#art .nd{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
 </style>
@@ -474,7 +474,10 @@ const STOP=/\b(?:(?:finish(?:ed|ing)?|end(?:ed|s|ing)?|done|habis|siap|tamat)(?:
 const W1={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,lapan:8,delapan:8,sembilan:9,sepuluh:10,sebelas:11,'dua belas':12,'lima belas':15},W10={twenty:20,thirty:30,forty:40,fifty:50,'dua puluh':20,'tiga puluh':30,'empat puluh':40,'lima puluh':50};
 const w1=Object.keys(W1).sort((a,b)=>b.length-a.length).join('|'),w10=Object.keys(W10).join('|');
 /* "ten thirty p.m.", "half past ten", "sepuluh setengah" and "1030 pm" all become 10:30 */
-function norm(t){
+/* "7 p.m., no, 12 a.m." is a correction, so the last time said is the one that counts */
+const TM="\\d{1,2}(?:[:.]\\d{2})?\\s*(?:[ap]\\.?m\\b\\.?|pagi\\b|petang\\b|malam\\b)",FIX=new RegExp(TM+"(?:[\\s,.]*\\b(?:uh+|um+|er+|no|not|sorry|on|at|from|actually|wait|i mean|or|eh|bukan|maaf|salah|pukul|jam|starting|start)\\b)*[\\s,.]*(?="+TM+")","gi");
+function norm(t){return norm0(t).replace(FIX,'')}
+function norm0(t){
   t=t.toLowerCase().replace(/o['’]?\s?clock/g,'').replace(new RegExp('\\b('+w10+')(?:[ -]('+w1+'))?\\b','g'),(m,a,b)=>W10[a]+(b&&W1[b]<10?W1[b]:0)+(b&&W1[b]>9?' '+W1[b]:'')).replace(new RegExp('\\b('+w1+')\\b','g'),m=>W1[m]);
   t=t.replace(/\b(\d+) and a half (hours?|jam)\b/g,(m,a)=>(+a*60+30)+' minutes').replace(/\b(\d+) (?:jam setengah|setengah jam)\b/g,(m,a)=>(+a*60+30)+' minutes');
   t=t.replace(/\b(\d{1,2}(?:[:.]\d{2})?)\s*(?:o'?clock\s*)?(?:in the|this|di waktu|waktu)?\s*(morning|pagi)\b/g,'$1 am').replace(/\b(\d{1,2}(?:[:.]\d{2})?)\s*(?:in the|this|at|di waktu|waktu)?\s*(afternoon|evening|night|petang|malam|tengah ?hari)\b/g,'$1 pm').replace(/\b(12 )?(?:noon|midday)\b/g,'12 pm').replace(/\bmidnight\b/g,'12 am');
@@ -527,6 +530,7 @@ const withCount=(x,t)=>{const m=/\b(\d+) (pages?|chapters?|videos?|posts?|questi
   const u=+m[1]>1&&/^(page|chapter|video|post|question|surah|rakaat)$/.test(m[2])?m[2]+'s':m[2];return (x+', '+m[1]+' '+u)};
 function summarise(t,act){const x=sumUp(t,act).replace(TAIL,'').replace(/\s+(?:at|to|from|pukul|jam|hingga|sampai)\s+\d{1,2}(?:[:.]\d{2})?$/i,'');return x.length>1?withCount(shorter(x),t):act&&!/^(Other|General work)$/.test(act)?act:x}
 function sumUp(t,act){
+  t=t.replace(FIX,'');
   t=t.replace(/\b(uh+|um+|er+|hmm+)\b[\s,.]*/gi,'');
   let s=' '+t.replace(/\s+/g,' ')+' ';
   s=s.replace(/\b(?:at |pukul |jam )?\d{1,2}(?:[:.]\d{2})?\s*(?:in the |this |at )?(?:morning|afternoon|evening|night|pagi|petang|malam|tengah hari)\b/gi,' ').replace(/\b(?:so )?(?:it|and it)\s+(?=start|began|finish|end)/gi,' ').replace(new RegExp('\\b(start(ing|ed)?|bermula|mula)\\s+(?=(from |pukul |dari )?\\d)','gi'),' ').replace(RANGE,m=>range(m,day0(Date.now())+DAY-1)?' ':m)
@@ -831,12 +835,11 @@ function drawPersian(min,word,ask,own){
   const stops=live().filter(r=>r.s>=d0&&r.s<d0+DAY).map(r=>`<rect x="${x(r.s).toFixed(1)}" y="${R-3}" width="${Math.max(3,x(end(r))-x(r.s)).toFixed(1)}" height="6" fill="var(--accent)"/>`).join('');
   $('art').innerHTML=`<svg viewBox="0 0 400 ${H}" style="overflow:visible"><defs>${tone('p0',.45)}${tone('p1',1)}
    <linearGradient id="sh" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="380" y2="472"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="${H}"><rect width="400" height="${H}" fill="url(#sh)"/></mask>
-   <mask id="wash" maskUnits="userSpaceOnUse" x="-30" y="-10" width="460" height="480"><image href="splash.webp" x="-30" y="-10" width="460" height="480" preserveAspectRatio="none"/></mask><clipPath id="front"><rect x="0" y="0" width="233" height="${H}"/></clipPath></defs>
+   <mask id="wash" maskUnits="userSpaceOnUse" x="-30" y="-10" width="460" height="480"><image href="splash.webp" x="-30" y="-10" width="460" height="480" preserveAspectRatio="none"/></mask></defs>
   <rect x="-30" y="-10" width="460" height="480" fill="var(--accent)" mask="url(#wash)" />
   <path class="ln" d="M34 88V${R}M366 60V${R}M10 128H390M200 40V96M34 128L200 96L366 128M366 ${wy+40}H250M366 ${wy+40}L300 128"/>
-  <path d="${WORD}" ${wordAt} fill="var(--ink)"/>
   <g mask="url(#fade)">${img('f1')}/>${img('f2')} style="opacity:${(up?.35+.65*Math.sqrt(up):.12).toFixed(3)}"/></g>
-  <g clip-path="url(#front)"><path d="${WORD}" ${wordAt} fill="var(--ink)" stroke="var(--bg)" stroke-width="${reader||own?5:0}" paint-order="stroke" stroke-linejoin="round"/></g>
+  <path d="${WORD}" ${wordAt} fill="var(--ink)" stroke="var(--rim)" stroke-width="6" paint-order="stroke" stroke-linejoin="round"/>
   <path class="ln" d="M10 ${wy+196}H390M34 ${wy+92}H150L${reader?200:176} ${wy+196}M34 ${wy+196}L150 ${wy+92}M250 ${wy+196}L366 ${wy+40}"/>${nd([[34,128],[366,128],[200,96],[366,wy+40],[34,wy+92],[150,wy+92],[34,wy+196],[366,wy+196],[250,wy+196]])}
   <g font-family="Archivo" font-weight="900" fill="var(--ink)"><text x="12" y="20" font-size="15" style="font-stretch:80%">ASSALAMUALAIKUM${cfg.name?', '+esc(cfg.name.slice(0,14).toUpperCase()):''}</text><text x="388" y="20" font-size="15" text-anchor="end" style="font-stretch:80%">${dlab(now,{day:'2-digit',month:'2-digit',year:'2-digit'}).replace(/\//g,'.')}</text><text x="11" y="66" font-size="50" style="font-stretch:62%">${word}</text></g>
   <g transform="translate(286 146)"><path d="M6 0H100L106 6V66L100 72H6L0 66V6Z" fill="var(--deep)"/><g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="22" style="font-stretch:70%">${ask.map((l,i)=>`<text x="10" y="${23+i*20}">${l}</text>`).join('')}</g></g>
