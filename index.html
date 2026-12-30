@@ -151,6 +151,9 @@ nav button:hover{color:var(--ink)}
 [data-look=bold] main .card{background:none}
 /* the bottom menu melts up into the page */
 @media(max-width:899px){nav:before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:64px;pointer-events:none;--n:var(--bg);background:linear-gradient(to top,var(--n) 0,color-mix(in srgb,var(--n) 74%,transparent) 26%,color-mix(in srgb,var(--n) 36%,transparent) 56%,color-mix(in srgb,var(--n) 10%,transparent) 82%,transparent 100%)}[data-look=bold] nav:before{--n:var(--deep)}#mic{box-shadow:none!important}}
+.next{list-style:none;margin:10px 0 0;padding:0}.next button,.steps button{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 0;min-height:46px}.next small{display:block;font-size:13px;color:var(--soft)}.next em{font-style:normal;font-weight:700}[data-look=calm] .next{max-width:320px;margin-inline:auto}
+.steps{list-style:none;margin:8px 0 0;padding:0}.steps .box,.next .box{flex:none;margin-top:2px}.steps .done span{color:var(--soft);text-decoration:line-through}.gl{display:flex;justify-content:space-between;margin-top:6px!important}
+.gmini{list-style:none;margin:0;padding:0}.gmini button{display:grid;grid-template-columns:1fr 104px 34px;gap:12px;align-items:center;width:100%;min-height:50px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font-weight:600}.gmini .pips{margin:0;height:12px;align-items:stretch}.gmini .pips i{height:12px}.gmini button{padding:0}.gmini b{text-align:right;font-size:14px}
 .times{list-style:none;margin:14px 0 0;padding:0}.times li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
 [data-look=calm] #v-today:before{content:"";position:absolute;z-index:-2;left:0;right:0;top:0;height:min(100%,760px);--g:var(--a-d,#ffc93f);background:radial-gradient(120% 62% at 82% 0,color-mix(in srgb,var(--g) 38%,#fff) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--g) 66%,var(--bg)) 0,color-mix(in srgb,var(--g) 34%,var(--bg)) 42%,var(--bg) 100%)}
 [data-look=calm] #sun{background:#fff;box-shadow:0 0 0 13px rgba(255,255,255,.28),0 0 0 28px rgba(255,255,255,.14)}[data-look=calm] .night #sun{background:none;box-shadow:inset -15px -7px 0 2px #fff}
@@ -289,7 +292,7 @@ nav button:hover{color:var(--ink)}
   </details>
   <details class="solo"><summary>My records on this phone</summary>
     <p class="soft small" style="margin-bottom:10px">Records stay in this browser, and in your own Sheet if you connect one. Speech is turned into text by your browser's speech service. No audio is kept by this app.</p>
-    <div class="row"><button class="btn" id="s-csv">Download as CSV</button><button class="btn bad" id="s-wipe">Erase this phone's records</button></div>
+    <div class="row"><button class="btn" id="s-back">Save a backup</button><button class="btn" id="s-rest">Bring in a backup</button><button class="btn" id="s-csv">Download as CSV</button><input type="file" id="s-bfile" accept=".json,application/json" hidden><button class="btn bad" id="s-wipe">Erase this phone's records</button></div>
   </details>
 </main>
 
@@ -346,7 +349,7 @@ nav button:hover{color:var(--ink)}
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="ms.js?v=1"></script>
+<script src="ms.js?v=2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), MIN=60000, DAY=864e5;
@@ -378,7 +381,7 @@ const OWNHINT=/\b(side hustle|side income|personal brand(ing)?|my own (business|
 const K='muhasabah.';
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{toast('This phone could not save. Free some space, then try again.');return false}};
-let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],notes:{},look:'bold',color:'',tone:'',ui:'en',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
+let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],ticks:{},big:[],vision:'',notes:{},look:'bold',color:'',tone:'',ui:'en',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
 if(!['man','reader','own'].includes(cfg.fig))cfg.fig='man';
 let rows=get('rows',[]);           // {id,s,min,cat,act,sum,raw,u,syn,del}
 const saveCfg=()=>put('cfg',cfg), saveRows=()=>put('rows',rows);
@@ -557,7 +560,7 @@ function sumUp(t,act){
 }
 
 /* ---------- goals ---------- */
-const SYN={read:'baca membaca',book:'buku kitab',exercise:'senaman bersenam workout gym',workout:'exercise senaman bersenam gym',pray:'solat sembahyang',solat:'pray prayer sembahyang',write:'tulis menulis',study:'belajar',quran:'mengaji',sleep:'tidur',walk:'berjalan jalan',run:'berlari lari jog',baca:'read membaca',buku:'book',belajar:'study',senaman:'exercise workout gym bersenam'};
+const SYN={english:'inggeris',inggeris:'english',arab:'arabic',arabic:'arab',selawat:'salawat solawat',read:'baca membaca',book:'buku kitab',exercise:'senaman bersenam workout gym',workout:'exercise senaman bersenam gym',pray:'solat sembahyang',solat:'pray prayer sembahyang',write:'tulis menulis',study:'belajar',quran:'mengaji',sleep:'tidur',walk:'berjalan jalan',run:'berlari lari jog',baca:'read membaca',buku:'book',belajar:'study',senaman:'exercise workout gym bersenam'};
 const root=w=>w.length>4&&/s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w,PLAIN=/^(books?|buku|daily|every|day|more|setiap|hari|time|a|the|my)$/;
 const wordHit=(w,t)=>[w,root(w),...(SYN[root(w)]||'').split(' ')].some(x=>x&&kwRe(x).test(t));
 // "Read books" is ticked by "reading a book", "I read 10 pages" and "saya baca buku"
@@ -570,13 +573,14 @@ function gAmt(g,text){           // "read 10 pages" gives 10 when the unit is pa
 }
 const autoGoals=(text,act)=>Object.fromEntries(cfg.goals.filter(g=>gHit(g,text,act)).map(g=>[g.id,gAmt(g,text)]));
 const gRows=(g,a,b)=>live().filter(r=>r.g&&g.id in r.g&&r.s>=a&&r.s<b);
-const gDays=(g,a,b)=>new Set(gRows(g,a,b).map(r=>day0(r.s))).size;
+const tickDays=g=>Object.keys(cfg.ticks[g.id]||{}).map(k=>+new Date(k+'T00:00'));   // ticked by hand, no time attached
+const gDays=(g,a,b)=>new Set([...gRows(g,a,b).map(r=>day0(r.s)),...tickDays(g).filter(d=>d>=a&&d<b)]).size;
 const gSum=(g,a,b)=>isHours(g)?total(gRows(g,a,b))/60:gRows(g,a,b).reduce((n,r)=>n+(+r.g[g.id]||0),0);
 const n1=x=>String(Math.round(x*10)/10);
 const nice=t=>dlab(t,{day:'numeric',month:'short',year:'numeric'});
 function dayspan(first){const t=day0(Date.now()),s=Math.max(addDays(t,-27),day0(first));return{s,n:Math.round((t-s)/DAY)+1}}
 function trajectory(g){
-  const all=gRows(g,0,Infinity),first=Math.min(g.since,...all.map(r=>r.s)),w=dayspan(first),now=Date.now();
+  const all=gRows(g,0,Infinity),first=Math.min(g.since,...all.map(r=>r.s),...tickDays(g)),w=dayspan(first),now=Date.now();
   const have=gSum(g,0,Infinity);let ok=null;const L=[];
   if(g.target&&have>=g.target)return{ok:true,L:[`Target reached: ${n1(have)} of ${g.target} ${g.unit}.`],have};
   if(w.n<7)return{ok,L:[`Direction shows after ${7-w.n} more day${w.n===6?'':'s'} of check-ins.`],have};
@@ -593,35 +597,62 @@ function trajectory(g){
 }
 function drawHabits(){
   const d=day0(Date.now()),w=week0(d);
-  $('habits').innerHTML=cfg.goals.length?`<ul class="hab" aria-label="Today's habits">${cfg.goals.map(g=>{const y=gRows(g,d,d+DAY).length,c=gDays(g,w,addDays(w,7));return `<li class="${y?'done':''}"><button data-h="${g.id}" aria-label="${esc(g.name)}, ${y?'done '+(y>1?y+' times ':'')+'today':'not done yet, tap to record it'}, ${c} of ${g.n} this week"><span><i class="box" aria-hidden="true">${y?'&#10003;':''}</i>${esc(g.name)}${y>1?` <b class="num">\u00d7${y}</b>`:''}</span></button></li>`}).join('')}</ul>`:'';
+  $('habits').innerHTML=cfg.goals.length?`<ul class="hab" aria-label="Today's habits">${cfg.goals.map(g=>{const y=gRows(g,d,d+DAY).length||+!!cfg.ticks[g.id]?.[iso(d)],c=gDays(g,w,addDays(w,7));return `<li class="${y?'done':''}"><button data-h="${g.id}" aria-label="${esc(g.name)}, ${y?'done '+(y>1?y+' times ':'')+'today':'not done yet, tap to tick it'}, ${c} of ${g.n} this week"><span><i class="box" aria-hidden="true">${y?'&#10003;':''}</i>${esc(g.name)}${y>1?` <b class="num">\u00d7${y}</b>`:''}</span></button></li>`}).join('')}</ul>`:'';
+  const nx=cfg.big.map(b=>[b,b.steps.find(x=>!x.done)]).filter(x=>x[1]).slice(0,3);
+  if(nx.length)$('habits').innerHTML+=`<ul class="next">${nx.map(([b,x])=>`<li><button data-b="${b.id}" data-s="${x.id}"><i class="box" aria-hidden="true"></i><span><small>Next step</small><em>${esc(x.text)}</em></span></button></li>`).join('')}</ul>`;
 }
-$('habits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const g=cfg.goals.find(x=>x.id===b.dataset.h),d=day0(Date.now()),r=gRows(g,d,d+DAY).pop();r?openOld(r.id):openNew(g.name,Date.now())};
+$('habits').onclick=e=>{const n=e.target.closest('[data-s]');if(n)return stepTick(n.dataset.b,n.dataset.s);const b=e.target.closest('[data-h]');if(!b)return;const g=cfg.goals.find(x=>x.id===b.dataset.h),d=day0(Date.now()),k=iso(d),r=gRows(g,d,d+DAY).pop();if(r)return openOld(r.id);
+  const t=cfg.ticks[g.id]=cfg.ticks[g.id]||{},on=!t[k];if(on)t[k]=1;else delete t[k];saveCfg();draw();toast(on?`${g.name} is ticked for today. Say it out loud to add the time.`:'Tick removed.')};
+function stepTick(b,id){const g=cfg.big.find(x=>x.id===b),x=g&&g.steps.find(y=>y.id===id);if(!x)return;x.done=!x.done;x.doneOn=x.done?iso(Date.now()):null;saveCfg();draw();toast(x.done?`Step done. ${g.steps.filter(y=>y.done).length} of ${g.steps.length} steps.`:'Step open again.')}
+/* bring in My Roadmap, from the app itself when it is on this phone, or from its backup file. It only reads */
+const RMKEY='my-roadmap-v1',myRoadmap=()=>{try{const d=JSON.parse(localStorage.getItem(RMKEY));return d&&Array.isArray(d.habits)&&(Object.values(d.habitLog||{}).some(x=>x.length)||d.goals?.length)?d:null}catch{return null}};
+function bringIn(d){
+  if(!d||!Array.isArray(d.habits)||!Array.isArray(d.goals))throw Error('This is not a roadmap or Muhasabah backup.');
+  const S=(x,n)=>String(x??'').trim().slice(0,n),ok=x=>/^\w{1,40}$/.test(x),day=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&!isNaN(new Date(k+'T00:00'));let nh=0,nt=0,nb=0;const map={};
+  for(const h of d.habits){const name=S(h?.text,60);if(!name||!ok(h.id))continue;let g=cfg.goals.find(x=>x.rid===h.id||x.name.toLowerCase()===name.toLowerCase());
+    if(!g){const w=name.toLowerCase().replace(/\d+(?:\s*(?:m\/s|min(?:ute|it)?s?|pages?|x|kali|times)(?!\p{L}))?|m\/s/giu,' ').replace(/\s+/g,' ').trim(),kw=[...new Set([name.toLowerCase(),w,...(/push ?up/.test(w)?['pushup','push up']:[]),...(/sit ?up/.test(w)?['situp','sit up']:[])])].filter(x=>x.length>1);
+      g={id:'gr'+h.id,name,kw,n:7,target:0,unit:'',by:'',since:Date.now(),rid:h.id};cfg.goals.push(g);nh++}
+    g.rid=h.id;map[h.id]=g}
+  for(const[k,l]of Object.entries(d.habitLog||{}))if(day(k)&&Array.isArray(l))for(const id of l){const g=map[id];if(!g)continue;const t=cfg.ticks[g.id]=cfg.ticks[g.id]||{};if(!t[k]){t[k]=1;nt++}g.since=Math.min(g.since,+new Date(k+'T00:00'))}
+  for(const b of d.goals){const title=S(b?.title,120);if(!title||!ok(b.id))continue;let g=cfg.big.find(x=>x.id===b.id);if(!g){g={id:b.id,title,why:S(b.why,300),date:day(b.date)?b.date:'',steps:[]};cfg.big.push(g);nb++}
+    for(const x of Array.isArray(b.steps)?b.steps:[]){const text=S(x?.text,160);if(!text||!ok(x.id))continue;const o=g.steps.find(y=>y.id===x.id);if(!o)g.steps.push({id:x.id,text,done:!!x.done,doneOn:x.doneOn||null});else if(x.done&&!o.done){o.done=true;o.doneOn=x.doneOn||null}}}
+  if(!cfg.vision&&d.vision)cfg.vision=S(d.vision,3000);
+  saveCfg();draw();pushSettings();toast(nh+nt+nb?`Your roadmap is here: ${nh} habits, ${nt} past ticks, ${nb} big goal${nb===1?'':'s'}.`:'Everything from your roadmap is already here.')}
+async function fromFile(f){try{const d=JSON.parse(await f.text());if(d&&d.app==='muhasabah'){if(!confirm('Replace what is on this phone with this backup?'))return;
+    const keep={ai:cfg.ai,url:cfg.url,key:cfg.key,linked:cfg.linked};put('cfg',{...d.cfg,...keep});put('rows',Array.isArray(d.rows)?d.rows:[]);return location.reload()}bringIn(d)}catch(e){toast(e instanceof SyntaxError?'This file could not be read. Choose the .json backup.':e.message)}}
 function pace(){const a=live();if(!a.length)return null;const w=dayspan(a[0].s);return w.n<7?{n:w.n}:{n:w.n,c:Object.keys(CATS).map(k=>[k,total(a.filter(r=>r.s>=w.s),k)/w.n]).filter(x=>x[1])}}
 function drawGoals(){goalsHTML();cards($('goals'))}
 function goalsHTML(){
   const w=week0(Date.now()),P=pace();
-  $('goals').innerHTML=(cfg.goals.length?cfg.goals.map(g=>{const t=trajectory(g),c=gDays(g,w,addDays(w,7));return `<section class="goal"><div class="l"><h3>${esc(g.name)}</h3><button class="link" data-g="${g.id}" aria-label="Edit ${esc(g.name)}">Edit</button></div>
+  const left=b=>{const n=b.date?Math.round((+new Date(b.date+'T00:00')-day0(Date.now()))/DAY):null;return n===null?'':n<0?'The date has passed':n===0?'Today':`${n} days left`};
+  const big=cfg.big.map(b=>{const k=b.steps.filter(x=>x.done).length;return `<section class="goal big"><div class="l"><h3>${esc(b.title)}</h3><button class="link" data-bx="${b.id}">Remove</button></div>${b.why?`<p class="soft">${esc(b.why)}</p>`:''}<div class="track" style="margin-top:12px" aria-hidden="true">${k?`<i style="width:${k/b.steps.length*100}%"></i>`:''}</div><p class="small soft gl"><span>${k} of ${b.steps.length} steps</span><span>${left(b)}</span></p>
+   <ul class="steps">${b.steps.map(x=>`<li class="${x.done?'done':''}"><button data-b="${b.id}" data-s="${x.id}" aria-pressed="${x.done}"><i class="box" aria-hidden="true">${x.done?'&#10003;':''}</i><span>${esc(x.text)}</span></button></li>`).join('')}</ul><button class="link" data-ba="${b.id}">Add a step</button></section>`}).join('');
+  const many=cfg.goals.length>4,rows1=many?`<h2>Every day</h2><ul class="gmini">${cfg.goals.map(g=>{const c=gDays(g,w,addDays(w,7));return `<li><button data-g="${g.id}" aria-label="Edit ${esc(g.name)}"><span>${esc(g.name)}</span><span class="pips" aria-hidden="true">${[...Array(g.n)].map((_,i)=>`<i class="${i<c?'y':''}"></i>`).join('')}</span><b class="num">${c}/${g.n}</b></button></li>`}).join('')}</ul>`:'';
+  $('goals').innerHTML=(cfg.vision?`<details class="solo"><summary>My vision</summary><textarea id="g-vis" rows="8" maxlength="3000" aria-label="My vision">${esc(cfg.vision)}</textarea></details>`:'')+big+(many?rows1:cfg.goals.length?cfg.goals.map(g=>{const t=trajectory(g),c=gDays(g,w,addDays(w,7));return `<section class="goal"><div class="l"><h3>${esc(g.name)}</h3><button class="link" data-g="${g.id}" aria-label="Edit ${esc(g.name)}">Edit</button></div>
    <div class="pips" aria-hidden="true">${[...Array(g.n)].map((_,i)=>`<i class="${i<c?'y':''}"></i>`).join('')}</div><span class="small soft">${c} of ${g.n} days this week</span>
    ${g.target?`<div class="track" style="margin-top:12px" aria-hidden="true"><i style="width:${Math.min(100,t.have/g.target*100)}%"></i></div><span class="small soft">${n1(t.have)} of ${g.target} ${esc(g.unit)}${g.by?' by '+nice(g.by+'T12:00'):''}</span>`:''}
    <p>${t.ok===null?'':`<b>${t.ok?'Going well.':'Not there yet.'}</b> `}${t.L.map(esc).join(' ')}</p></section>`}).join(''):'<div class="empty" style="margin-top:20px">Add what you want to do often, such as read, exercise or build your personal brand. When you mention it in a check-in, it is ticked off by itself.</div>')
-  +`<div class="row" style="margin-top:14px"><button class="btn main" id="g-add">Add a goal</button></div><h2>If I keep this up</h2>`
+  +`<div class="row" style="margin-top:14px"><button class="btn main" id="g-add">Add a goal</button></div><details class="solo"><summary>Bring in my roadmap</summary><p class="soft small" style="margin-bottom:12px">${myRoadmap()?'My Roadmap is on this phone. One tap brings in your habits, past ticks, big goals and vision. It only reads, your roadmap app stays the same.':'Choose the backup file from My Roadmap. It brings in your habits, past ticks, big goals and vision.'}</p><div class="row">${myRoadmap()?'<button class="btn main" id="rm-go">Bring it in</button>':''}<button class="btn" id="rm-file">Choose a backup file</button></div></details><h2>If I keep this up</h2>`
   +(P&&P.c?`<p class="soft small" style="margin-bottom:6px">From your last ${P.n} days of records.</p><table><tr><th>Type</th><th>A week</th><th>A month</th><th>A year</th></tr>${P.c.map(([k,m])=>`<tr><td><i class="dot c-${k}"></i>${CATS[k]}</td>${[7,30,365].map(d=>`<td class="num">${Math.round(m*d/60).toLocaleString()}h</td>`).join('')}</tr>`).join('')}</table><p style="margin-top:12px">To ask what this means for you, open Review and choose Ask Claude.</p>`
    :`<p class="empty">${P?`${7-P.n} more day${P.n===6?'':'s'} of records`:'One week of records'}, then you can see where your time is heading in a month and a year.</p>`);
 }
 let gid=null;
-$('goals').onclick=e=>{if(e.target.id==='g-add')openGoal(null);else if(e.target.dataset.g)openGoal(cfg.goals.find(g=>g.id===e.target.dataset.g))};
+$('goals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(b.id==='g-add')openGoal(null);else if(b.id==='rm-go')bringIn(myRoadmap());else if(b.id==='rm-file')$('s-bfile').click();else if(D.g)openGoal(cfg.goals.find(g=>g.id===D.g));else if(D.s)stepTick(D.b,D.s);
+  else if(D.ba){const t=(prompt('What is the next step?')||'').trim().slice(0,160);if(t){cfg.big.find(x=>x.id===D.ba).steps.push({id:'s'+Date.now().toString(36),text:t,done:false,doneOn:null});saveCfg();draw()}}
+  else if(D.bx&&confirm('Remove this big goal and its steps from Muhasabah?')){cfg.big=cfg.big.filter(x=>x.id!==D.bx);saveCfg();draw()}};
+$('goals').addEventListener('change',e=>{if(e.target.id==='g-vis'){cfg.vision=e.target.value.trim();saveCfg()}});
 function openGoal(g){gid=g?g.id:null;$('g-title').textContent=g?'Edit goal':'Add a goal';$('g-name').value=g?g.name:'';$('g-n').value=g?g.n:7;$('g-kw').value=g?g.kw.join(', '):'';$('g-t').value=g&&g.target||'';$('g-u').value=g&&g.unit||'';$('g-by').value=g&&g.by||'';$('g-del').hidden=!g;$('g-err').hidden=true;$('d-goal').showModal()}
 $('g-x').onclick=()=>$('d-goal').close();
 $('g-ok').onclick=()=>{
   const bad=x=>{$('g-err').textContent=x;$('g-err').hidden=false},name=$('g-name').value.trim(),target=+$('g-t').value||0,unit=$('g-u').value.trim();
   if(!name)return bad('Name the goal.');if(target&&!unit)return bad('Say what you are counting, such as books or hours.');if($('g-by').value&&!target)return bad('A date needs a target number, such as 10 books.');
-  const old=cfg.goals.find(g=>g.id===gid),kw=[...new Set([name,...$('g-kw').value.split(',')].map(x=>x.trim().toLowerCase()).filter(Boolean))];
-  const g={id:gid||'g'+Date.now().toString(36),name,kw,n:+$('g-n').value,target,unit:target?unit:'',by:$('g-by').value,since:old?old.since:Date.now()};
+  const old=cfg.goals.find(g=>g.id===gid),rid=old?.rid,kw=[...new Set([name,...$('g-kw').value.split(',')].map(x=>x.trim().toLowerCase()).filter(Boolean))];
+  const g={id:gid||'g'+Date.now().toString(36),name,kw,n:+$('g-n').value,target,unit:target?unit:'',by:$('g-by').value,since:old?old.since:Date.now(),...(rid?{rid}:{})};
   if(old)cfg.goals[cfg.goals.indexOf(old)]=g;else{cfg.goals.push(g);
     for(const r of rows)if(!r.del&&gHit(g,r.raw+' '+r.sum,r.act)){r.g={...r.g,[g.id]:gAmt(g,r.raw)};r.u=Date.now();r.syn=false}saveRows()}
   saveCfg();$('d-goal').close();draw();pushSettings();sync();
 };
-$('g-del').onclick=()=>{if(confirm('Delete this goal? Your records stay.')){cfg.goals=cfg.goals.filter(g=>g.id!==gid);saveCfg();$('d-goal').close();draw();pushSettings()}};
+$('g-del').onclick=()=>{if(confirm('Delete this goal? Your records stay.')){cfg.goals=cfg.goals.filter(g=>g.id!==gid);delete cfg.ticks[gid];saveCfg();$('d-goal').close();draw();pushSettings()}};
 
 /* ---------- voice ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -934,17 +965,17 @@ function acts(list){const m={};for(const r of list){const a=m[r.act]=m[r.act]||{
 function squares(){
   const t0=day0(Date.now()),first=addDays(week0(t0),-19*7),sum={};
   for(const r of live())if(r.s>=first)(sum[day0(r.s)]=sum[day0(r.s)]||[]).push(r);
-  for(const d in sum)sum[d]=total(sum[d]);
-  let o='',n=0;for(let i=0;i<140;i++){const d=addDays(first,i);if(d>t0)break;const m=sum[d]||0;if(m)n++;const l=!m?0:m<60?1:m<180?2:m<360?3:4;
-    o+=`<i class="q${l}${d===wk?' on':''}${d===t0?' now':''}" title="${dlab(d)}: ${m?dur(m):'nothing recorded'}"></i>`}
+  for(const d in sum)sum[d]=total(sum[d]);const tk={};for(const g of cfg.goals)for(const d of tickDays(g))tk[d]=(tk[d]||0)+1;
+  let o='',n=0;for(let i=0;i<140;i++){const d=addDays(first,i);if(d>t0)break;const m=sum[d]||0,q=tk[d]||0;if(m||q)n++;const l=Math.max(!m?0:m<60?1:m<180?2:m<360?3:4,!q?0:q<4?1:q<7?2:3);
+    o+=`<i class="q${l}${d===wk?' on':''}${d===t0?' now':''}" title="${dlab(d)}: ${m?dur(m):q?q+' ticked':'nothing recorded'}"></i>`}
   return `<h2>Last 20 weeks</h2><div class="sq" id="sq" role="img" aria-label="${n} days recorded in the last 20 weeks">${o}</div><div class="sqk"><span>Less</span><i class="q0"></i><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><span>More</span></div>`;
 }
 const catRows=list=>{const mx=Math.max(...Object.keys(CATS).map(x=>total(list,x)));return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/mx*100}%"></i></div></div>`).join('')};
 function dayHTML(){
   const list=pList(),done=cfg.goals.filter(g=>gDays(g,wk,addDays(wk,1)));
-  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${timesHTML(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:'<p class="soft">Nothing recorded on this day.</p>');
+  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${timesHTML(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:(done.length?`<p style="font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p><p class="soft small" style="margin-top:8px">Ticked without a time.</p>`:'<p class="soft">Nothing recorded on this day.</p>'));
 }
-const goalLines=()=>cfg.goals.map(g=>{const e=Math.min(move(mode,wk,1),day0(Date.now())+DAY),a=Math.max(wk,day0(Math.min(g.since,...gRows(g,0,Infinity).map(r=>r.s)))),n=Math.round((e-a)/DAY);if(n<1)return'';const c=gDays(g,a,e);return `${g.name}: done on ${c} of ${n} day${n>1?'s':''}, goal ${g.n} a week.`}).filter(Boolean);
+const goalLines=()=>cfg.goals.map(g=>{const e=Math.min(move(mode,wk,1),day0(Date.now())+DAY),a=Math.max(wk,day0(Math.min(g.since,...gRows(g,0,Infinity).map(r=>r.s),...tickDays(g)))),n=Math.round((e-a)/DAY);if(n<1)return'';const c=gDays(g,a,e);return `${g.name}: done on ${c} of ${n} day${n>1?'s':''}, goal ${g.n} a week.`}).filter(Boolean);
 const twoCol=box=>{const c=[...box.children].filter(x=>x.matches('.card,#inst'));if(c.length<2)return;const a=document.createElement('div'),b=document.createElement('div');c[0].before(a,b);const h=Math.ceil(c.length/2);c.forEach((x,i)=>(i<h?a:b).append(x))};
 function drawReview(){reviewHTML();cards($('review'));twoCol($('review'))}
 function reviewHTML(){
@@ -952,7 +983,7 @@ function reviewHTML(){
   $('wk').textContent=pName();$('next').disabled=cur;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
   if(mode==='day'){$('review').innerHTML=dayHTML();return}
   const T=tips(list,wk),G=goalLines(),ul=a=>`<ul class="tips">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
-  if(!list.length){$('review').innerHTML=`<div class="empty" style="margin-top:24px">${cur?`No records this ${mode} yet. Check in on the Today page and it builds up here.`:`No records in this ${mode}.`}</div>`+(T.length?`<h2>Worth noticing</h2>${ul(T)}`:'');return}
+  if(!list.length){$('review').innerHTML=`<div class="empty" style="margin-top:24px">${cur?`No records this ${mode} yet. Check in on the Today page and it builds up here.`:`No records in this ${mode}.`}</div>`+(G.length&&cfg.goals.some(g=>gDays(g,wk,move(mode,wk,1)))?`<h2>Goals</h2>${ul(G)}`:'')+(T.length?`<h2>Worth noticing</h2>${ul(T)}`:'');return}
   const tg=mode==='week'?k=>(cfg.targets[k]?.h||0)*60:()=>0,max=Math.max(...Object.keys(CATS).map(k=>Math.max(total(list,k),tg(k))));
   const days=buckets(list),dm=Math.max(...days.map(d=>total(d.l)));
   if(pick===null||!days[pick]?.l.length)pick=days.reduce((n,d,i)=>d.l.length?i:n,0);
@@ -1149,6 +1180,8 @@ $('a-off').onclick=()=>{cfg.ai='';saveCfg();drawSettings();toast('Key removed fr
 $('s-rsave').onclick=()=>{const r=parseRules($('s-rules').value);if(!r.length)return toast('No line could be read. Use: activity | type | words');const n=$('s-rules').value.split('\n').filter(l=>l.trim()).length-r.length;cfg.rules=$('s-rules').value;RULES=r;saveCfg();toast(n?`Saved, but ${n} line${n>1?'s':''} could not be read. Check the type.`:'Words saved.')};
 $('s-rreset').onclick=()=>{if(confirm('Go back to the original words? Activities you added will be removed from the list.')){cfg.rules=RULES0;RULES=parseRules(RULES0);saveCfg();drawSettings();toast('Words reset.')}};
 $('s-copy').onclick=async()=>{try{const r=await fetch('Code.gs');if(!r.ok)throw 0;copy(await r.text(),'Script copied. Paste it into Apps Script.')}catch{toast('The script file is missing. Make sure Code.gs is in the same GitHub folder.')}};
+$('s-rest').onclick=()=>$('s-bfile').click();$('s-bfile').onchange=()=>{const f=$('s-bfile').files[0];$('s-bfile').value='';if(f)fromFile(f)};
+$('s-back').onclick=()=>{const{ai,key,url,linked,...c}=cfg,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'muhasabah',cfg:c,rows:rows.filter(r=>!r.del)})],{type:'application/json'}));a.download=`muhasabah-backup-${iso(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('s-csv').onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},c=[['Date','Start','End','Minutes','Type','Activity','Summary','What I said'],...live().map(r=>[iso(r.s),hm(r.s),hm(end(r)),r.min,CATS[r.cat],r.act,r.sum,r.raw])].map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='muhasabah.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('s-wipe').onclick=()=>{if(confirm('Erase all records on this phone? Records already in your Google Sheet stay there.')){rows=[];saveRows();draw();toast('Records erased from this phone.')}};
