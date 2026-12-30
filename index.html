@@ -107,7 +107,9 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 .tips{list-style:none;padding:0;margin:0}.tips li{position:relative;padding-left:22px}.tips li+li{margin-top:12px}
 .tips li:before{content:"";position:absolute;left:0;top:.48em;width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .set{display:grid;gap:18px}#d-edit .in{gap:16px}#e-heard{font-size:16px;max-height:92px;overflow:auto;overflow-wrap:anywhere}#b-heard .lab{margin-bottom:2px}#b-heard .link{padding:6px 0;min-height:40px}.ft{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.ft input{font-size:20px!important;font-weight:700}#b-run{align-self:center;padding-top:22px;font-weight:600;line-height:1.25}#e-time{font-weight:700;margin-top:8px}#e-tick{font-weight:700;margin-top:4px}#e-sum{font-size:20px!important;font-weight:700}.seg.two2{grid-template-columns:1fr 1fr;margin:0}#e-ok{min-height:60px}#nowbox{background:var(--accent);color:var(--onac);padding:16px 18px;margin-top:14px;border-radius:24px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}#nowbox[hidden]{display:none}#nowbox b{font-size:20px;line-height:1.15;overflow-wrap:anywhere}#nowbox .btn{background:var(--card);color:var(--ink);grid-row:1/3;grid-column:2}[data-look=bold] #nowbox{border-radius:0}[data-look=bold] #nowbox .btn{border:0;background:#171514;color:#fff}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding:4px;border-radius:16px;background:var(--card)}
+.sq{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-template-columns:repeat(20,1fr);gap:3px;cursor:pointer}.sq i,.sqk i{aspect-ratio:1;border-radius:4px;background:var(--fill)}.sqk{display:flex;gap:4px;align-items:center;justify-content:flex-end;font-size:14px;color:var(--soft);margin-top:12px}.sqk i{width:14px}.sqk span:first-child{margin-right:4px}.sqk span:last-child{margin-left:4px}.sq .q1,.sqk .q1{background:color-mix(in srgb,var(--accent) 28%,var(--fill))}.sq .q2,.sqk .q2{background:color-mix(in srgb,var(--accent) 52%,var(--fill))}.sq .q3,.sqk .q3{background:color-mix(in srgb,var(--accent) 76%,var(--fill))}.sq .q4,.sqk .q4{background:var(--accent)}.sq .on{outline:3px solid var(--ink);outline-offset:0;z-index:1}
+[data-look=bold] :is(.sq i,.sqk i){border-radius:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;padding:4px;border-radius:16px;background:var(--card)}
 .seg button{border:0;border-radius:12px;background:none;min-height:42px;font-weight:600}.seg [aria-pressed=true]{color:var(--onac);background:var(--accent);font-weight:700}
 .hab{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}
 .hab button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;background:none;padding:0;font-size:15px;font-weight:700}
@@ -200,7 +202,7 @@ nav button:hover{color:var(--ink)}
 
 <main id="v-review" class="wrap" hidden>
   <div class="head"><button id="prev" aria-label="Earlier">&#8249;</button><h1 id="wk"></h1><button id="next" aria-label="Later">&#8250;</button></div>
-  <div class="seg" id="mode"><button data-m="week">Week</button><button data-m="month">Month</button><button data-m="year">Year</button></div>
+  <div class="seg" id="mode"><button data-m="day">Day</button><button data-m="week">Week</button><button data-m="month">Month</button><button data-m="year">Year</button></div>
   <div id="review"></div>
 </main>
 
@@ -763,6 +765,11 @@ function drawArt(min){
 document.fonts?.load('900 40px Archivo').then(()=>{if(view==='today')drawToday()}).catch(()=>{});
 function setLook(){document.documentElement.dataset.look=cfg.look;document.querySelector('meta[name=theme-color]').content=cfg.look==='bold'?'#ebe4de':'#e3e4e7'}
 function legend(list){return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<span><i class="dot c-${k}"></i>${CATS[k]} <b class="num">${dur(total(list,k))}</b></span>`).join('')}
+function logHTML(list){
+  const items=[...list.map(r=>({t:r.s,r})),...gapsOf(list).map(g=>({t:g.s,g}))].sort((a,b)=>b.t-a.t);
+  return items.map(({r,g})=>r?`<li><button data-id="${esc(r.id)}"><span class="num small soft">${hm(r.s)}</span><i class="tick c-${esc(r.cat)}"></i><span><strong>${esc(r.sum)}</strong><span class="small soft">${r.act===CATS[r.cat]?esc(r.act):(CATS[r.cat]||'')+', '+esc(r.act)}</span></span><b class="num">${dur(r.min)}</b></button></li>`
+   :`<li class="gap"><button data-gs="${g.s}" data-ge="${g.e}"><span class="num small soft">${hm(g.s)}</span><i class="tick"></i><span><strong>A quiet gap</strong><span class="small soft">Tap if you want to fill it in</span></span><b class="num soft">${dur((g.e-g.s)/MIN)}</b></button></li>`).join('');
+}
 function drawNow(){tickLive();const r=running(),b=$('nowbox');b.hidden=!r;if(r)b.innerHTML=`<b>${esc(r.sum)}</b><span class="num">${dur(r.min)} so far</span><button class="btn" id="n-fin">Finish</button>`}
 $('nowbox').onclick=e=>{if(e.target.id!=='n-fin')return;tickLive();const r=running();if(!r)return;delete r.live;r.u=Date.now();r.syn=false;saveRows();draw();toast(`Done. ${dur(r.min)} of ${r.act==='Other'?CATS[r.cat].toLowerCase():r.act.toLowerCase()}.`);sync()};
 function drawToday(){
@@ -770,20 +777,19 @@ function drawToday(){
   const d=day0(Date.now()),list=live().filter(r=>r.s>=d);
   $('todaysum').innerHTML=list.length?`<h2>Your day so far</h2>${Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/Math.max(...Object.keys(CATS).map(x=>total(list,x)))*100}%"></i></div></div>`).join('')}`:'';
   drawArt(total(list));
-  const items=[...list.map(r=>({t:r.s,r})),...gapsOf(list).map(g=>({t:g.s,g}))].sort((a,b)=>b.t-a.t);
-  $('log').innerHTML=items.map(({r,g})=>r?`<li><button data-id="${esc(r.id)}"><span class="num small soft">${hm(r.s)}</span><i class="tick c-${esc(r.cat)}"></i><span><strong>${esc(r.sum)}</strong><span class="small soft">${r.act===CATS[r.cat]?esc(r.act):(CATS[r.cat]||'')+', '+esc(r.act)}</span></span><b class="num">${dur(r.min)}</b></button></li>`
-   :`<li class="gap"><button data-gs="${g.s}" data-ge="${g.e}"><span class="num small soft">${hm(g.s)}</span><i class="tick"></i><span><strong>A quiet gap</strong><span class="small soft">Tap if you want to fill it in</span></span><b class="num soft">${dur((g.e-g.s)/MIN)}</b></button></li>`).join('')
+  $('log').innerHTML=logHTML(list)
    ||'<li class="empty">Nothing here yet, and that is fine. Try saying "I read for 20 minutes" or "I had lunch with my family".</li>';
   cards($('todaysum'));drawSync();
 }
-$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.id?openOld(b.dataset.id):openNew('',+b.dataset.ge,{s:+b.dataset.gs})};
+const logTap=e=>{const b=e.target.closest('.log button');if(!b)return false;b.dataset.id?openOld(b.dataset.id):openNew('',+b.dataset.ge,{s:+b.dataset.gs});return true};
+$('log').onclick=logTap;
 
 /* ---------- week, month and year review ---------- */
-let mode='week',wk=week0(Date.now()),pick=null;
-const p0=(m,t)=>{const d=new Date(t);return m==='week'?week0(t):+new Date(d.getFullYear(),m==='month'?d.getMonth():0,1)};
-const move=(m,s,n)=>{const d=new Date(s);if(m==='week')return addDays(s,7*n);return m==='month'?+new Date(d.getFullYear(),d.getMonth()+n,1):+new Date(d.getFullYear()+n,0,1)};
+let mode='day',wk=day0(Date.now()),pick=null;
+const p0=(m,t)=>{const d=new Date(t);return m==='day'?day0(t):m==='week'?week0(t):+new Date(d.getFullYear(),m==='month'?d.getMonth():0,1)};
+const move=(m,s,n)=>{const d=new Date(s);if(m==='day')return addDays(s,n);if(m==='week')return addDays(s,7*n);return m==='month'?+new Date(d.getFullYear(),d.getMonth()+n,1):+new Date(d.getFullYear()+n,0,1)};
 const isCur=()=>wk===p0(mode,Date.now());
-const pName=()=>mode==='week'?dlab(wk,{day:'numeric',month:'short'})+' to '+dlab(addDays(wk,6),{day:'numeric',month:'short'}):dlab(wk,mode==='month'?{month:'long',year:'numeric'}:{year:'numeric'});
+const pName=()=>mode==='day'?(isCur()?'Today':dlab(wk)):mode==='week'?dlab(wk,{day:'numeric',month:'short'})+' to '+dlab(addDays(wk,6),{day:'numeric',month:'short'}):dlab(wk,mode==='month'?{month:'long',year:'numeric'}:{year:'numeric'});
 const pList=()=>{const e=move(mode,wk,1);return live().filter(r=>r.s>=wk&&r.s<e)};
 function tips(list,w){
   const out=[],now=Date.now(),cur=isCur(),all=total(list),e=move(mode,w,1),wks=mode==='week'?1:(Math.min(e,now)-w)/DAY/7;
@@ -805,12 +811,26 @@ function buckets(list){
   return o.map(x=>({...x,l:list.filter(r=>r.s>=x.a&&r.s<x.b)}));
 }
 function acts(list){const m={};for(const r of list){const a=m[r.act]=m[r.act]||{act:r.act,n:0,t:0};a.n++;a.t+=r.min}return Object.values(m).sort((a,b)=>b.t-a.t)}
+/* 20 weeks of days, one square each. Tap a square to see that day */
+function squares(){
+  const t0=day0(Date.now()),first=addDays(week0(t0),-19*7),sum={};
+  for(const r of live())if(r.s>=first){const d=day0(r.s);sum[d]=(sum[d]||0)+r.min}
+  let o='',n=0;for(let i=0;i<140;i++){const d=addDays(first,i);if(d>t0)break;const m=sum[d]||0;if(m)n++;const l=!m?0:m<60?1:m<180?2:m<360?3:4;
+    o+=`<i class="q${l}${d===wk?' on':''}${d===t0?' now':''}" title="${dlab(d)}: ${m?dur(m):'nothing recorded'}"></i>`}
+  return `<h2>Last 20 weeks</h2><div class="sq" id="sq" role="img" aria-label="${n} days recorded in the last 20 weeks">${o}</div><div class="sqk"><span>Less</span><i class="q0"></i><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><span>More</span></div>`;
+}
+const catRows=list=>{const mx=Math.max(...Object.keys(CATS).map(x=>total(list,x)));return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/mx*100}%"></i></div></div>`).join('')};
+function dayHTML(){
+  const list=pList(),done=cfg.goals.filter(g=>gDays(g,wk,addDays(wk,1)));
+  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:'<p class="soft">Nothing recorded on this day.</p>');
+}
 const goalLines=()=>cfg.goals.map(g=>{const e=Math.min(move(mode,wk,1),day0(Date.now())+DAY),a=Math.max(wk,day0(Math.min(g.since,...gRows(g,0,Infinity).map(r=>r.s)))),n=Math.round((e-a)/DAY);if(n<1)return'';const c=gDays(g,a,e);return `${g.name}: done on ${c} of ${n} day${n>1?'s':''}, goal ${g.n} a week.`}).filter(Boolean);
 const twoCol=box=>{const c=[...box.children].filter(x=>x.matches('.card,#inst'));if(c.length<2)return;const a=document.createElement('div'),b=document.createElement('div');c[0].before(a,b);const h=Math.ceil(c.length/2);c.forEach((x,i)=>(i<h?a:b).append(x))};
 function drawReview(){reviewHTML();cards($('review'));twoCol($('review'))}
 function reviewHTML(){
   const list=pList(),cur=isCur(),nk=mode+iso(wk);
   $('wk').textContent=pName();$('next').disabled=cur;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  if(mode==='day'){$('review').innerHTML=dayHTML();return}
   const T=tips(list,wk),G=goalLines(),ul=a=>`<ul class="tips">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   if(!list.length){$('review').innerHTML=`<div class="empty" style="margin-top:24px">${cur?`No records this ${mode} yet. Check in on the Today page and it builds up here.`:`No records in this ${mode}.`}</div>`+(T.length?`<h2>Worth noticing</h2>${ul(T)}`:'');return}
   const tg=mode==='week'?k=>(cfg.targets[k]?.h||0)*60:()=>0,max=Math.max(...Object.keys(CATS).map(k=>Math.max(total(list,k),tg(k))));
@@ -821,16 +841,18 @@ function reviewHTML(){
   +(G.length?`<h2>Goals</h2>${ul(G)}`:'')+`<h2>Worth noticing</h2>${ul(T)}`
   +`<h2>${{week:'Day by day',month:'Week by week',year:'Month by month'}[mode]}</h2><div class="days" style="--n:${days.length}">${days.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===pick}" aria-label="${d.t}, ${dur(total(d.l))}"><span class="num">${d.l.length?(mode==='year'?Math.round(total(d.l)/60)+'h':dur(total(d.l))):'&nbsp;'}</span><div class="col">${Object.keys(CATS).map(k=>total(d.l,k)?`<i class="c-${k}" style="height:${total(d.l,k)/dm*100}%"></i>`:'').join('')}</div><span class="d">${d.d}</span></button>`).join('')}</div>
   <p style="margin:14px 0 6px;font-weight:700">${P.t}</p><div class="key">${legend(P.l)}</div>`
-  +`<h2>How long things take</h2><table><tr><th>Activity</th><th>Times</th><th>Average</th><th>Total</th></tr>${acts(list).map(a=>`<tr><td>${esc(a.act)}</td><td class="num">${a.n}</td><td class="num">${dur(a.t/a.n)}</td><td class="num"><b>${dur(a.t)}</b></td></tr>`).join('')}</table>
-  <div class="row" style="margin-top:22px"><button class="btn" data-report="period">Share a summary</button></div>
-  <h2>My note</h2><textarea id="n-t" rows="3" maxlength="3000" aria-label="My note for this ${mode}" placeholder="What went well? What do you want to change?">${esc(cfg.notes[nk]||'')}</textarea>
-  <h2>Ask Claude</h2><div class="set"><div><label for="q-q">Question</label><select id="q-q">${opt(QS,Q.q)}</select></div>
+  +`<details class="solo"><summary>How long things take</summary><table><tr><th>Activity</th><th>Times</th><th>Average</th><th>Total</th></tr>${acts(list).map(a=>`<tr><td>${esc(a.act)}</td><td class="num">${a.n}</td><td class="num">${dur(a.t/a.n)}</td><td class="num"><b>${dur(a.t)}</b></td></tr>`).join('')}</table>
+  </details><details class="solo"><summary>My note</summary><textarea id="n-t" rows="3" maxlength="3000" aria-label="My note for this ${mode}" placeholder="What went well? What do you want to change?">${esc(cfg.notes[nk]||'')}</textarea></details>
+  <details class="solo"><summary>Ask Claude</summary><div class="set"><div><label for="q-q">Question</label><select id="q-q">${opt(QS,Q.q)}</select></div>
   <div id="q-ow"${Q.q===QS.length-1?'':' hidden'}><label for="q-own">My question</label><input id="q-own" maxlength="300" value="${esc(Q.own)}"></div>
   <div class="two"><div><label for="q-s">How to answer</label><select id="q-s">${opt(STY.map(x=>x[0]),Q.style)}</select></div><div><label for="q-l">Language</label><select id="q-l">${opt(LNG,Q.lang)}</select></div></div>
   <div class="row"><button class="btn main" id="q-go">${cfg.ai?'Ask Claude':'Open in my Claude'}</button><button class="btn" id="q-copy">Copy the question</button></div>
-  <p class="small soft">Sends your totals, goals and note for this ${mode} to Claude. It does not send the full text of what you said.</p><div class="ans" id="q-a" aria-live="polite" hidden></div></div>`;
+  <p class="small soft">Sends your totals, goals and note for this ${mode} to Claude. It does not send the full text of what you said.</p><div class="ans" id="q-a" aria-live="polite" hidden></div></div></details>
+  <div class="solo"><div class="row"><button class="btn" data-report="period">Share a summary</button></div></div>`;
 }
-$('review').onclick=e=>{const b=e.target.closest('[data-d]');if(b){pick=+b.dataset.d;drawReview();document.querySelector(`[data-d="${pick}"]`).focus({preventScroll:true})}
+$('review').onclick=e=>{if(logTap(e))return;
+  if(e.target.closest('#sq')){const q=e.target.closest('#sq i')||null;if(q){wk=addDays(addDays(week0(Date.now()),-19*7),[...q.parentNode.children].indexOf(q));drawReview()}return}
+  const b=e.target.closest('[data-d]');if(b){pick=+b.dataset.d;drawReview();document.querySelector(`[data-d="${pick}"]`).focus({preventScroll:true})}
   if(e.target.id==='q-copy')copy(question(),'Question copied. Paste it into Claude or any AI app.');if(e.target.id==='q-go')askClaude()};
 $('review').oninput=e=>{const t=e.target,Q=cfg.ask;if(t.id==='n-t')cfg.notes[mode+iso(wk)]=t.value;else if(t.id==='q-q'){Q.q=+t.value;$('q-ow').hidden=Q.q!==QS.length-1}else if(t.id==='q-own')Q.own=t.value;else if(t.id==='q-s')Q.style=+t.value;else if(t.id==='q-l')Q.lang=+t.value;saveCfg()};
 $('prev').onclick=()=>{wk=move(mode,wk,-1);pick=null;drawReview()};
@@ -879,7 +901,7 @@ async function aiSort(text){
 
 /* ---------- report ---------- */
 let rr='day';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');if(!b)return;rr=b.dataset.report;$('r-work').checked=true;drawRep();$('d-rep').showModal()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');if(!b)return;rr=b.dataset.report==='period'&&mode==='day'&&isCur()?'day':b.dataset.report;$('r-work').checked=true;drawRep();$('d-rep').showModal()});
 function report(){
   const s=rr==='day'?day0(Date.now()):wk,e=rr==='day'?addDays(s,1):move(mode,wk,1),only=$('r-work').checked;
   const list=live().filter(r=>r.s>=s&&r.s<e&&(!only||r.cat==='work'));
@@ -888,12 +910,12 @@ function report(){
   L.push(only?`Total work: ${dur(total(list))}`:`Total recorded: ${dur(total(list))}`);
   if(!only)for(const k in CATS)if(total(list,k))L.push(`- ${CATS[k]}: ${dur(total(list,k))}`);
   L.push('','Time by activity');acts(list).forEach(a=>L.push(`- ${a.act}: ${dur(a.t)}`+(a.n>1?` (${a.n} times)`:'')));
-  if(rr!=='day'&&mode!=='week')return L.join('\n');
+  if(rr!=='day'&&mode!=='week'&&mode!=='day')return L.join('\n');
   L.push('','What I did');let d=0;
   for(const r of list){if(rr==='period'&&day0(r.s)!==d){d=day0(r.s);L.push('',dlab(d))}L.push(`${hm(r.s)} to ${hm(end(r))}: ${r.sum} (${dur(r.min)})`)}
   return L.join('\n').replace(/\n\n\n/g,'\n\n');
 }
-function drawRep(){$('r-range').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===rr);if(b.dataset.r==='period')b.textContent=isCur()?'This '+mode:pName()});$('r-text').value=report()}
+function drawRep(){$('r-range').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===rr);if(b.dataset.r==='period'){b.textContent=isCur()&&mode!=='day'?'This '+mode:pName();b.hidden=mode==='day'&&isCur()}});$('r-text').value=report()}
 $('r-range').onclick=e=>{const b=e.target.closest('button');if(b){rr=b.dataset.r;drawRep()}};
 $('r-work').onchange=drawRep;$('r-x').onclick=()=>$('d-rep').close();
 $('r-copy').onclick=()=>copy($('r-text').value,'Report copied.');
@@ -1007,6 +1029,7 @@ setInterval(()=>{if(view!=='today')return;const d=day0(Date.now());if(d!==shown)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='today')drawToday();sync()}});
 addEventListener('online',sync);
 navigator.storage?.persist?.();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 cards(document.querySelector('#v-today .wrap'));cards($('v-settings'));{const w=document.createElement('div');w.className='set-cols';w.append(...[...$('v-settings').children].slice(1));$('v-settings').append(w);twoCol(w)}
 setLook();show('today');sync();
 </script>
