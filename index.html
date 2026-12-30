@@ -149,6 +149,8 @@ nav button:hover{color:var(--ink)}
 [data-look=calm] body:has(#v-settings[hidden]):after{opacity:.6}
 .types{list-style:none;margin:0;padding:0}.types li{display:flex;align-items:center;gap:6px;min-height:50px;border-bottom:1px solid var(--fill);font-weight:600}.types span{flex:1;overflow-wrap:anywhere}.types button{min-width:46px;min-height:46px;border:0;background:none;color:inherit;font-weight:600}.types button[data-up]{font-size:22px}.types button[data-x]{font-size:15px;color:var(--soft)}.types button:disabled{opacity:.2}
 [data-look=bold] main .card{background:none}
+/* the bottom menu melts up into the page */
+@media(max-width:899px){nav:before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:64px;pointer-events:none;--n:var(--bg);background:linear-gradient(to top,var(--n) 0,color-mix(in srgb,var(--n) 74%,transparent) 26%,color-mix(in srgb,var(--n) 36%,transparent) 56%,color-mix(in srgb,var(--n) 10%,transparent) 82%,transparent 100%)}[data-look=bold] nav:before{--n:var(--deep)}#mic{box-shadow:none!important}}
 .times{list-style:none;margin:14px 0 0;padding:0}.times li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
 [data-look=calm] #v-today:before{content:"";position:absolute;z-index:-2;left:0;right:0;top:0;height:min(100%,760px);--g:var(--a-d,#ffc93f);background:radial-gradient(120% 62% at 82% 0,color-mix(in srgb,var(--g) 38%,#fff) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--g) 66%,var(--bg)) 0,color-mix(in srgb,var(--g) 34%,var(--bg)) 42%,var(--bg) 100%)}
 [data-look=calm] #sun{background:#fff;box-shadow:0 0 0 13px rgba(255,255,255,.28),0 0 0 28px rgba(255,255,255,.14)}[data-look=calm] .night #sun{background:none;box-shadow:inset -15px -7px 0 2px #fff}
