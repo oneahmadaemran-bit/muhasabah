@@ -147,7 +147,7 @@ nav button:hover{color:var(--ink)}
 /* film grain on the background only. Pictures, buttons and words sit clean on top */
 #v-today{position:relative}body:has(#v-settings[hidden]):after{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:url(grain.png) 0 0/190px;opacity:.9}
 [data-look=calm] body:has(#v-settings[hidden]):after{opacity:.6}
-.types{list-style:none;margin:0;padding:0}.types li{display:flex;align-items:center;gap:6px;min-height:50px;border-bottom:1px solid var(--fill);font-weight:600}.types span{flex:1;overflow-wrap:anywhere}.types button{min-width:46px;min-height:46px;border:0;background:none;color:inherit;font-weight:600}.types button[data-up]{font-size:22px}.types button[data-x]{font-size:15px;color:var(--soft)}.types button:disabled{opacity:.2}
+#s-ui{grid-template-columns:1fr 1fr!important;display:grid}.types{list-style:none;margin:0;padding:0}.types li{display:flex;align-items:center;gap:6px;min-height:50px;border-bottom:1px solid var(--fill);font-weight:600}.types span{flex:1;overflow-wrap:anywhere}.types button{min-width:46px;min-height:46px;border:0;background:none;color:inherit;font-weight:600}.types button[data-up]{font-size:22px}.types button[data-x]{font-size:15px;color:var(--soft)}.types button:disabled{opacity:.2}
 [data-look=bold] main .card{background:none}
 /* the bottom menu melts up into the page */
 @media(max-width:899px){nav:before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:64px;pointer-events:none;--n:var(--bg);background:linear-gradient(to top,var(--n) 0,color-mix(in srgb,var(--n) 74%,transparent) 26%,color-mix(in srgb,var(--n) 36%,transparent) 56%,color-mix(in srgb,var(--n) 10%,transparent) 82%,transparent 100%)}[data-look=bold] nav:before{--n:var(--deep)}#mic{box-shadow:none!important}}
@@ -229,6 +229,7 @@ nav button:hover{color:var(--ink)}
 
 <main id="v-settings" class="wrap" hidden>
   <div class="head"><h1>Settings</h1></div>
+  <div class="seg solo" id="s-ui" role="group" aria-label="Language"><button data-u="en">English</button><button data-u="ms">Bahasa Melayu</button></div>
   <h2>My style</h2>
   <div class="set"><div><span class="lab">Colour</span><div class="sw" id="s-col"></div></div>
     <div><label for="s-look">Look</label><select id="s-look"><option value="bold">Bold</option><option value="calm">Calm</option><option value="persian">Persian</option></select></div>
@@ -345,6 +346,7 @@ nav button:hover{color:var(--ink)}
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 
+<script src="ms.js?v=1"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), MIN=60000, DAY=864e5;
@@ -376,7 +378,7 @@ const OWNHINT=/\b(side hustle|side income|personal brand(ing)?|my own (business|
 const K='muhasabah.';
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{toast('This phone could not save. Free some space, then try again.');return false}};
-let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],notes:{},look:'bold',color:'',tone:'',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
+let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],notes:{},look:'bold',color:'',tone:'',ui:'en',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
 if(!['man','reader','own'].includes(cfg.fig))cfg.fig='man';
 let rows=get('rows',[]);           // {id,s,min,cat,act,sum,raw,u,syn,del}
 const saveCfg=()=>put('cfg',cfg), saveRows=()=>put('rows',rows);
@@ -395,8 +397,9 @@ const p2=n=>String(n).padStart(2,'0');
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(' ','\u00a0');
-const dlab=(t,o)=>new Date(t).toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
-const dur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?(m%60?h+'h '+m%60+'m':h+'h'):m+'m'};
+const dlab=(t,o)=>new Date(t).toLocaleDateString(cfg.ui==='ms'?'ms-MY':'en-GB',o||{weekday:'short',day:'numeric',month:'short'});
+const HR=cfg.ui==='ms'?'j':'h';
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?(m%60?h+HR+' '+m%60+'m':h+HR):m+'m'};
 // two records can share the same minutes, those minutes count once
 const total=(a,c)=>{let n=0,e=0;for(const r of a.filter(r=>!c||r.cat===c).sort((x,y)=>x.s-y.s)){const z=end(r);if(z>e){n+=z-Math.max(e,r.s);e=z}}return Math.round(n/MIN)};
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
@@ -416,6 +419,17 @@ function addCat(name,words){
   const o=RULES.find(x=>x.act.toLowerCase()===n.toLowerCase()),kw=[n,...String(words||'').split(/[,\n]/)].map(w=>cleanN(w).toLowerCase()).filter(Boolean);
   RULES=[{act:o?o.act:n,cat:k,kw:[...new Set([...kw,...(o?o.kw:[])])]},...RULES.filter(x=>x!==o)];keepRules();return k}
 const keepRules=()=>{cfg.rules=RULES.map(x=>`${x.act} | ${x.cat in CAT0?x.cat:CATS[x.cat]} | ${x.kw.join(', ')}`).join('\n');saveCfg()};
+/* Bahasa Melayu: everything the app writes on the page passes through here. The person's own words are left alone */
+if(cfg.ui==='ms'){
+  document.documentElement.lang='ms';
+  const OWN='#h-text,#e-heard,#q-a,.log [data-id] strong,#nowbox b,textarea,script,style,code,pre',done=new WeakMap();
+  const txt=n=>{if(done.get(n)===n.data||!/[a-z]/i.test(n.data)||n.parentElement?.closest(OWN))return;const x=n.data===n.data.toUpperCase()&&n.data.length>2&&n.parentElement?.closest('svg')?tr(n.data).toUpperCase():tr(n.data);done.set(n,x);if(x!==n.data)n.data=x};
+  const att=e=>{for(const a of['placeholder','aria-label']){const v=e.getAttribute?.(a);if(v){const x=tr(v);if(x!==v)e.setAttribute(a,x)}}};
+  const walk=n=>{if(n.nodeType===3)return txt(n);if(n.nodeType!==1)return;att(n);n.querySelectorAll('[placeholder],[aria-label]').forEach(att);const w=document.createTreeWalker(n,4);while(w.nextNode())txt(w.currentNode)};
+  walk(document.body);
+  new MutationObserver(l=>{for(const m of l)m.type==='characterData'?txt(m.target):m.addedNodes.forEach(walk)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  for(const k of['confirm','prompt','alert']){const f=window[k].bind(window);window[k]=(m,...a)=>f(tr(m),...a)}
+}
 setCats();
 function parseRules(t){return t.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&catKey(p[1])).map(p=>({act:p[0],cat:catKey(p[1]),kw:p.slice(2).join(' ').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)}))}
 let RULES=parseRules(cfg.rules);
@@ -733,7 +747,7 @@ function drawEd(){
   $('e-det').hidden=ed.more;$('e-ok').textContent=ed.run&&!ed.id?'Start counting':'Save';
   $('e-cat').innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="${ed.cat===k}"><i class="dot c-${k}"></i>${v}</button>`).join('')+'<button data-c="+">+ Add</button>';
   const acts=[...new Set([...RULES.map(r=>r.act),'Other',ed.act])];
-  $('e-act').innerHTML=acts.map(a=>`<option${a===ed.act?' selected':''}>${esc(a)}</option>`).join('')+'<option value="+new">Add a new activity</option>';
+  $('e-act').innerHTML=acts.map(a=>`<option value="${esc(a)}"${a===ed.act?' selected':''}>${esc(a)}</option>`).join('')+'<option value="+new">Add a new activity</option>';
   if(document.activeElement!==$('e-end'))$('e-end').value=hm(ed.e);
   $('e-goals').innerHTML=cfg.goals.length?`<span class="lab">Ticks off</span><div class="chips">${cfg.goals.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id in ed.g}">${esc(g.name)}</button>`).join('')}</div>`+cfg.goals.filter(g=>g.id in ed.g&&g.unit&&!isHours(g)).map(g=>`<div class="amt"><span>How many ${esc(g.unit)}?</span><input type="number" inputmode="decimal" min="0" step="any" data-a="${g.id}" value="${ed.g[g.id]||''}" placeholder="0" aria-label="${esc(g.unit)}"></div>`).join(''):'';
   $('e-del').hidden=!ed.id;$('e-err').hidden=true;
@@ -835,7 +849,7 @@ function drawArt(min){
   // the day's name always fills the full width, so measure it first
   const cx=document.createElement('canvas').getContext('2d');cx.font='900 100px Archivo';try{cx.fontStretch='extra-condensed'}catch{}
   const fs=Math.min(150,37600/cx.measureText(word).width*(cx.fontStretch==='extra-condensed'?1:1.5)),base=34+fs*.70,Y=base+16,own=cfg.fig==='own'&&pic,man=own||cfg.fig!=='reader',H=Y+376;
-  const ask=[h<5||h>=19?'HOW WAS':'HOW IS','YOUR','DAY?'];
+  const ask=cfg.ui==='ms'?['HARI INI','MACAM','MANA?']:[h<5||h>=19?'HOW WAS':'HOW IS','YOUR','DAY?'];
   if(cfg.look==='persian')return drawPersian(min,word,ask,own);
   const up=Math.min(1,min/960),FY=H-398,img=c=>own?`<image href="${pic.d}" ${pic.cut?`x="0" y="${H-414}" width="346" height="414" preserveAspectRatio="${'xMinYMax meet'}"`:`x="12" y="${Y}" width="352" height="${H-Y}" preserveAspectRatio="xMidYMid slice"`} class="${c}"`:man?`<image href="prayer.webp" x="0" y="${H-414}" width="233" height="414" class="${c}"`:`<image href="hooded.webp" x="0" y="${H-411}" width="346" height="411" class="${c}"`;
   // one hue only: the same tone curve from black to bright, and the day adds the light
@@ -1005,18 +1019,19 @@ async function aiSort(text){
 /* ---------- report ---------- */
 let rr='day';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');if(!b)return;rr=b.dataset.report==='period'&&mode==='day'&&isCur()?'day':b.dataset.report;$('r-work').checked=true;drawRep();$('d-rep').showModal()});
+const say=t=>cfg.ui==='ms'?t.split('\n').map(tr).join('\n'):t;
 function report(){
   const s=rr==='day'?day0(Date.now()):wk,e=rr==='day'?addDays(s,1):move(mode,wk,1),only=$('r-work').checked;
   const list=live().filter(r=>r.s>=s&&r.s<e&&(!only||r.cat==='work'));
   const L=[(only?'Work summary':'My time')+(cfg.name?' from '+cfg.name:''),rr==='day'?dlab(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):pName(),''];
-  if(!list.length)return L.concat(only?'No work recorded.':'Nothing recorded.').join('\n');
+  if(!list.length)return say(L.concat(only?'No work recorded.':'Nothing recorded.').join('\n'));
   L.push(only?`Total work: ${dur(total(list))}`:`Total recorded: ${dur(total(list))}`);
   if(!only)for(const k in CATS)if(total(list,k))L.push(`- ${CATS[k]}: ${dur(total(list,k))}`);
   L.push('','Time by activity');acts(list).forEach(a=>L.push(`- ${a.act}: ${dur(a.t)}`+(a.n>1?` (${a.n} times)`:'')));
-  if(rr!=='day'&&mode!=='week'&&mode!=='day')return L.join('\n');
+  if(rr!=='day'&&mode!=='week'&&mode!=='day')return say(L.join('\n'));
   L.push('','What I did');let d=0;
   for(const r of list){if(rr==='period'&&day0(r.s)!==d){d=day0(r.s);L.push('',dlab(d))}L.push(`${hm(r.s)} to ${hm(end(r))}: ${r.sum} (${dur(r.min)})`)}
-  return L.join('\n').replace(/\n\n\n/g,'\n\n');
+  return say(L.join('\n').replace(/\n\n\n/g,'\n\n'));
 }
 function drawRep(){$('r-range').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===rr);if(b.dataset.r==='period'){b.textContent=isCur()&&mode!=='day'?'This '+mode:pName();b.hidden=mode==='day'&&isCur()}});$('r-text').value=report()}
 $('r-range').onclick=e=>{const b=e.target.closest('button');if(b){rr=b.dataset.r;drawRep()}};
@@ -1066,6 +1081,7 @@ let pt;function pushSettings(){if(!cfg.linked)return;clearTimeout(pt);pt=setTime
 
 /* ---------- settings ---------- */
 function drawSettings(){
+  $('s-ui').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===cfg.ui));
   $('s-name').value=cfg.name;$('s-look').value=cfg.look;$('s-tone').value=cfg.tone;drawSw();$('s-fig').value=cfg.fig;$('s-figw').hidden=cfg.look==='calm';ownUI();$('s-int').value=cfg.interval;$('s-lang').value=cfg.lang;$('s-url').value=cfg.url;$('s-key').value=cfg.key;
   $('s-rem').checked=cfg.remind;$('s-from').value=cfg.from;$('s-to').value=cfg.to;$('s-hours').hidden=!cfg.remind;$('s-rules').value=cfg.rules;
   $('s-tn').textContent=Object.keys(CATS).map(k=>k in CAT0?k:CATS[k]).join(', ');
@@ -1087,6 +1103,7 @@ $('targets').onchange=e=>{const{k,f}=e.target.dataset,t=cfg.targets[k]=cfg.targe
   if(f==='dir'){if(!e.target.value)delete cfg.targets[k];else t.dir=e.target.value;const i=$('targets').querySelector(`input[data-k="${k}"]`);i.disabled=!e.target.value;if(!e.target.value)i.value='';else i.focus()}
   else t.h=Math.max(0,Math.min(168,+e.target.value||0));saveCfg()};
 const bind=(id,k,f=x=>x.value,p)=>$(id).onchange=()=>{cfg[k]=f($(id));saveCfg();if(id==='s-rem')$('s-hours').hidden=!cfg.remind;if(p)pushSettings()};
+$('s-ui').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.u===cfg.ui)return;cfg.ui=b.dataset.u;cfg.lang=cfg.ui==='ms'?'ms-MY':'en-SG';cfg.ask.lang=cfg.ui==='ms'?1:0;saveCfg();try{sessionStorage.setItem('at','settings')}catch{}location.reload()};
 $('s-tone').onchange=()=>{cfg.tone=$('s-tone').value;saveCfg();setLook();draw()};matchMedia(DARK).addEventListener('change',setLook);
 $('s-look').onchange=()=>{cfg.look=$('s-look').value;if(cfg.look==='persian')cfg.color='';saveCfg();setLook();draw();drawSw();$('s-figw').hidden=cfg.look==='calm'};
 $('s-fig').onchange=()=>{cfg.fig=$('s-fig').value;saveCfg();ownUI()};
@@ -1146,6 +1163,7 @@ navigator.storage?.persist?.();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 cards(document.querySelector('#v-today .wrap'));cards($('v-settings'));{const w=document.createElement('div');w.className='set-cols';w.append(...[...$('v-settings').children].slice(1));$('v-settings').append(w);twoCol(w)}
 setLook();show('today');sync();
+try{if(sessionStorage.getItem('at')){sessionStorage.removeItem('at');show('settings')}}catch{}
 </script>
 </body>
 </html>

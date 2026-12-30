@@ -1,5 +1,5 @@
 // Opens fast and works offline. The page itself always tries the internet first, so updates arrive at once.
-const C = 'muhasabah-3';
+const C = 'muhasabah-4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('muhasabah-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 const net = async r => { const x = await fetch(r); if (x.ok) (await caches.open(C)).put(r.mode === 'navigate' ? './' : r, x.clone()); return x; };
