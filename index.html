@@ -412,14 +412,15 @@ const n='(\\d+(?:\\.\\d+)?|'+Object.keys(NUM).join('|')+')',v=x=>NUM[x]||parseFl
 }
 const RANGE=/(from |pukul |jam |dari |daripada )?\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap]\.?m\b\.?|pagi|petang|malam)?\s*(?:to|until|till|-|–|hingga|sampai|ke)\s*(?:pukul |jam )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*([ap]\.?m\b\.?|pagi|petang|malam)?(?!\s*(?:min|hour|hr|jam|page|book|video|post|people|student|muka|buku|time))/i;
 const isAp=x=>!x?'':/^(p\.?m|petang|malam)/i.test(x)?'p':'a',hOpt=(h,a)=>h>23?[]:h>12||h===0?[h]:a==='a'?[h%12]:a==='p'?[h%12+12]:[h%12,h%12+12];
-const START=/\b(?:(?:start(?:ing|ed)?|begin(?:ning)?|began|bermula|mula)(?: from| at| daripada| dari| pada)?|since|from|sejak|daripada|dari)\s+(?:pukul |jam )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*([ap]\.?m\b\.?|pagi|petang|malam)?/i;
-const STOP=/\b(?:finish(?:ed|ing)?|end(?:ed|s|ing)?|until|till|done|habis|siap|tamat|sampai|hingga)\s+(?:at |by |around |about |pada |dalam )?(?:pukul |jam )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*([ap]\.?m\b\.?|pagi|petang|malam)?(?!\s*(?:min|hour|hr|jam|page|book|video|post|muka|buku))/i;
+const START=/\b(?:(?:start(?:ing|ed|s)?|begin(?:ning|s)?|began|bermula|mula)(?:\s+(?!at\b|from\b|pada\b|dari)\p{L}+){0,2}?(?:\s+(?:from|at|daripada|dari|pada))?|since|from|sejak|daripada|dari|at|around|pada|pukul|jam)\s+(?:pukul |jam |about |around )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)(?!\s*(?:min|hour|hr|jam|page|book|video|post|people|student|muka|buku|time|%))\s*([ap]\.?m\b\.?|pagi|petang|malam)?/iu;
+const STOP=/\b(?:(?:finish(?:ed|ing)?|end(?:ed|s|ing)?|done|habis|siap|tamat)(?:\s+(?!at\b|by\b|pukul\b|jam\b)[a-z]+){0,2}?|until|till|sampai|hingga)\s+(?:at |by |around |about |pada |dalam )?(?:pukul |jam )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*([ap]\.?m\b\.?|pagi|petang|malam)?(?!\s*(?:min|hour|hr|jam|page|book|video|post|muka|buku))/i;
 const W1={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,lapan:8,delapan:8,sembilan:9,sepuluh:10,sebelas:11,'dua belas':12,'lima belas':15},W10={twenty:20,thirty:30,forty:40,fifty:50,'dua puluh':20,'tiga puluh':30,'empat puluh':40,'lima puluh':50};
 const w1=Object.keys(W1).sort((a,b)=>b.length-a.length).join('|'),w10=Object.keys(W10).join('|');
 /* "ten thirty p.m.", "half past ten", "sepuluh setengah" and "1030 pm" all become 10:30 */
 function norm(t){
   t=t.toLowerCase().replace(/o['’]?\s?clock/g,'').replace(new RegExp('\\b('+w10+')(?:[ -]('+w1+'))?\\b','g'),(m,a,b)=>W10[a]+(b&&W1[b]<10?W1[b]:0)+(b&&W1[b]>9?' '+W1[b]:'')).replace(new RegExp('\\b('+w1+')\\b','g'),m=>W1[m]);
   t=t.replace(/\b(\d+) and a half (hours?|jam)\b/g,(m,a)=>(+a*60+30)+' minutes').replace(/\b(\d+) (?:jam setengah|setengah jam)\b/g,(m,a)=>(+a*60+30)+' minutes');
+  t=t.replace(/\b(\d{1,2}(?:[:.]\d{2})?)\s*(?:o'?clock\s*)?(?:in the|this|di waktu|waktu)?\s*(morning|pagi)\b/g,'$1 am').replace(/\b(\d{1,2}(?:[:.]\d{2})?)\s*(?:in the|this|at|di waktu|waktu)?\s*(afternoon|evening|night|petang|malam|tengah ?hari)\b/g,'$1 pm').replace(/\b(12 )?(?:noon|midday)\b/g,'12 pm').replace(/\bmidnight\b/g,'12 am');
   return t.replace(/\bhalf past (\d{1,2})\b/g,'$1:30').replace(/\bquarter past (\d{1,2})\b/g,'$1:15').replace(/\bquarter to (\d{1,2})\b/g,(m,h)=>(h>1?h-1:12)+':45')
     .replace(/\b(\d{1,2}) setengah\b(?! jam)/g,'$1:30').replace(/\b(\d{1,2}) suku\b/g,'$1:15')
     .replace(/\b(1[0-2]|[1-9])[ ]?([0-5]\d)(?=\s*(?:[ap]\.?m\b|pagi|petang|malam))/g,'$1:$2').replace(/\b(from|at|to|until|till|pukul|jam|dari|hingga|sampai) (1[0-2]|[1-9]) ([1-5][05])\b(?!\s*(?:min|page|hour|video|book))/g,'$1 $2:$3');
@@ -427,7 +428,7 @@ function norm(t){
 function range(t,now){
   t=norm(t).replace(/\b(uh+|um+|er+|hmm+)\b[\s,.]*/gi,'');            // "9:30 to 11 a.m." or "1 hour, starting from 11 p.m." becomes real times
   const m=RANGE.exec(t),d=day0(now);let best=null;
-  const offer=(s,e)=>{if(e<=s||e-s>12*60*MIN||s>now+5*MIN||s<now-20*60*MIN||(s<d&&s<now-8*60*MIN))return;
+  const offer=(s,e)=>{if(e<=s||e-s>12*60*MIN||s>now+5*MIN||(s<d&&e<d&&s<now-12*60*MIN))return;
     const later=e>now+MIN;if(!best||(best.later&&!later)||(best.later===later&&(later?e<best.e:e>best.e)))best={s,e,later}};
   if(m&&(m[1]||m[3]||m[4]||m[6]||m[7])){
     for(const o of[0,-DAY])for(const a of hOpt(+m[2],isAp(m[4])))for(const b of hOpt(+m[5],isAp(m[7]))){
@@ -435,24 +436,29 @@ function range(t,now){
     if(best)return best}
   const f=STOP.exec(t);
   if(f){const len=spoken(t),g=START.exec(t);
-    for(const o of[0,-DAY,DAY])for(const b of hOpt(+f[1],isAp(f[3]))){const e=d+o+(b*60+ +(f[2]||0))*MIN;if(len)offer(e-len*MIN,e);else if(!g&&e<=now+MIN&&e>now-12*60*MIN){const l=lastBefore(e);if(l&&e-l<=180*MIN)offer(l,e)}}
+    for(const o of[0,-DAY,DAY])for(const b of hOpt(+f[1],isAp(f[3]))){const e=d+o+(b*60+ +(f[2]||0))*MIN;if(len)offer(e-len*MIN,e);else if(!g&&e<=now+MIN&&e>=d){const l=lastBefore(e);if(l&&e-l<=180*MIN)offer(l,e)}}
     if(best)return best}
   const q=START.exec(t);if(!q||!(q[2]||q[3]||/^(start|beg|mula|bermula)/i.test(q[0])||/pukul|jam/i.test(q[0])))return null;
   const len=spoken(t);let s0=0;
-  for(const o of[0,-DAY])for(const a of hOpt(+q[1],isAp(q[3]))){const s=d+o+(a*60+ +(q[2]||0))*MIN;if(s<=now+5*MIN&&s>s0&&s>now-12*60*MIN)s0=s}
-  if(!s0)return null;offer(s0,len?s0+len*MIN:Math.max(now,s0+MIN));return best;
+  for(const o of[0,-DAY])for(const a of hOpt(+q[1],isAp(q[3]))){const s=d+o+(a*60+ +(q[2]||0))*MIN;if(s<=now+5*MIN&&s>s0&&(o===0||s>now-8*60*MIN))s0=s}
+  if(!s0)return null;const far=!len&&now-s0>240*MIN;offer(s0,len?s0+len*MIN:far?s0+cfg.interval*MIN:Math.max(now,s0+MIN));if(best&&far)best.guess=true;return best;
 }
 const NW=Object.keys(NUM).join('|');
-function summarise(t,act){
+// "started work at 9 a.m." keeps only "work"
+const bare=x=>' '+x.replace(/^(start|beg|mula|bermula|finish|end|done|habis|siap|tamat|until|till|sampai|hingga)\p{L}*\s*/iu,'').replace(/\b(from|at|by|around|about|since|pukul|jam|dari|daripada|pada|sejak)?\s*\d.*$/i,'').replace(/\b(from|at|by|around|since|pukul|jam|dari|daripada|pada|sejak)\s*$/i,'')+' ';
+const TAIL=/[\s,]+(?:(?:so|and|it|start(?:ed|ing|s)?|finish(?:ed)?|begin|began|bermula|mula|habis|sampai|hingga|until|till|from|at|dari|daripada|pukul|jam|setengah|suku|a\.?m\.?|p\.?m\.?|this|morning|evening|afternoon|night|pagi|petang|malam)\b\.?[\s,]*)+$/i;
+function summarise(t,act){const x=sumUp(t,act).replace(TAIL,'');return x.length>1?x:act&&!/^(Other|General work)$/.test(act)?act:x}
+function sumUp(t,act){
   t=t.replace(/\b(uh+|um+|er+|hmm+)\b[\s,.]*/gi,'');
   let s=' '+t.replace(/\s+/g,' ')+' ';
-  s=s.replace(new RegExp('\\b(start(ing|ed)?|bermula|mula)\\s+(?=(from |pukul |dari )?\\d)','gi'),' ').replace(RANGE,m=>range(m,day0(Date.now())+DAY-1)?' ':m)
-     .replace(STOP,' ').replace(START,(x,h,mi,ap)=>mi||ap||/^(start|beg|mula|bermula)|pukul|jam/i.test(x)?' ':x)
+  s=s.replace(/\b(?:at |pukul |jam )?\d{1,2}(?:[:.]\d{2})?\s*(?:in the |this |at )?(?:morning|afternoon|evening|night|pagi|petang|malam|tengah hari)\b/gi,' ').replace(/\b(?:so )?(?:it|and it)\s+(?=start|began|finish|end)/gi,' ').replace(new RegExp('\\b(start(ing|ed)?|bermula|mula)\\s+(?=(from |pukul |dari )?\\d)','gi'),' ').replace(RANGE,m=>range(m,day0(Date.now())+DAY-1)?' ':m)
+     .replace(STOP,bare).replace(START,(x,h,mi,ap)=>mi||ap||/^(start|beg|mula|bermula|pukul|jam)/i.test(x)?bare(x):x)
      .replace(new RegExp('[,\\s]*\\b(it )?(took( me)?|for|about|around|selama)?\\s*(about |around )?(the )?(past |last )?(half an hour|half hour|setengah jam|sejam|an hour( and a half)?|(\\d+(\\.\\d+)?|'+NW+')\\s*-?(hours?|hrs?|jam|minutes?|mins?|minit)( and (a half|(\\d+|'+NW+') (minutes?|mins?)))?)\\b(?!\\s+to\\b)','gi'),' ')
      .replace(/\b(um+|uh+|er+|hmm+|lah|kan|you know|i mean|basically|actually|literally|like,)(?=[\s,.])/gi,' ')
      .replace(/\b(right now|currently|just now|at the moment|tadi|sekarang)\b/gi,' ')
      .replace(/\b(\p{L}+)(\s+\1\b)+/giu,'$1').replace(/\b(\p{L}{4,}?)(e?)(ing|ed)?[\s,]+\1(e|es|ing|ed|s)?\b/giu,(m,a,b,c)=>a+b+(c||'')).replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
   const tidy=x=>{x=x.trim();for(let i=0;i<4;i++)x=x.replace(/^[\s,.]*(so|okay|ok|alright|well|and|then|yeah|from|now|hello|right now)\b[\s,.]*/i,'').replace(/^(i['’]?m|i am|i was|i['’]?ve been|i have been|i have|i did|i do|i just|just|doing|i|saya nak|saya|aku nak|aku|nak)\s+/i,'').replace(/^like[\s,]+/i,'').replace(/^working[\s,]+(like[\s,]+)?(?=\p{L}+ing\b)/iu,'');return x.replace(/^[\s,.]+|[\s,.]+$/g,'')};
+  s=s.replace(/\b(\p{L}{4,})\s+(?:i|saya)\s+(?:do |did |buat )?\1\b/giu,'$1').replace(new RegExp('\\b(?:and |so |it )*(?:start(?:ed|ing)? (?:at|from)|bermula|dari (?:jam|pukul)|pukul|jam|at|from) (?:pukul |jam )?(?:'+w1+'|'+w10+')\\b.*$','i'),'').trim();
   const parts=s.split(/[,.;!?]+\s|\b(?:and then|after that|then|because|but|which|so that|so|lepas tu|sebab|supaya)\b/i).map(tidy).filter(x=>x.length>2);
   const cap=x=>x?x[0].toUpperCase()+x.slice(1):'',few=(x,n)=>x.split(/\s+/).slice(0,n).join(' ').replace(/[\s,.]+(to|for|the|a|an|and|of|in|with|on|that|is|about|called|yang|dan|di|ke|untuk|dengan|tentang|this|my|i)$/i,'').replace(/[\s,.]+$/,'');
   const R0=act!=='General work'&&RULES.find(r=>r.act===act);
@@ -607,7 +613,7 @@ const NOWISH=/\b(right now|now|currently|sekarang|tengah|sedang|nak|akan|mula|go
 /* works out start and end, for something happening now or already done */
 function timing(t,at,want){
   const on=live().find(r=>r.live||(r.s<=at&&end(r)>at+MIN)),said=range(t,at),len=spoken(t);
-  const over=said&&said.e<=at+MIN&&!(START.test(t)&&!len&&!RANGE.test(t)&&!STOP.test(t));
+  const over=said&&said.e<=at+MIN&&!(!said.guess&&START.test(t)&&!len&&!RANGE.test(t)&&!STOP.test(t));
   const mode=want||(over?'done':said&&said.later?'now':PASTISH.test(t)||(len&&!said&&!/\b(right now|now|currently|sekarang|tengah|sedang|nak|akan|going to|want to|about to)\b/i.test(t))?'done':NOWISH.test(t)||on||(t&&!len&&!said)?'now':'done');
   const trimTo=s=>on&&s>on.s?on.id:null;
   if(mode==='now'){
@@ -616,7 +622,7 @@ function timing(t,at,want){
     return to>at?{mode,heard:true,fwd:true,run:false,s0,e:to,def:Math.max(1,Math.round((to-s0)/MIN)),room:720,trim:trimTo(s0),capped:false}
       :{mode,heard:!!said,fwd:true,run:true,s0,e:at,def:Math.max(1,Math.round((at-s0)/MIN)),room:720,trim:trimTo(s0),capped:false}}
   const W=said?{s:said.s,e:Math.min(said.e,at)}:len?{s:at-len*MIN,e:at}:null;
-  if(W){const trim=trimTo(W.s);return{mode,heard:true,fwd:false,run:false,e:W.e,room:1440,def:Math.max(1,Math.round((W.e-W.s)/MIN)),trim,capped:false}}
+  if(W){const trim=trimTo(W.s);return{mode,heard:!(said&&said.guess),fwd:false,run:false,e:W.e,room:1440,def:Math.max(1,Math.round((W.e-W.s)/MIN)),trim,capped:false}}
   if(on){const room=Math.max(1,Math.round((at-on.s)/MIN)-1);return{mode,fwd:false,run:false,e:at,room,def:Math.min(cfg.interval,room),trim:on.id,capped:false}}
   const last=lastBefore(at),room=last?Math.max(1,Math.round((at-last)/MIN)):Math.round((at-day0(at))/MIN)||1;
   return{mode,fwd:false,run:false,e:at,room,def:last>=day0(at)&&room<=180?room:Math.min(cfg.interval,room),trim:null,capped:!!last};
@@ -652,7 +658,7 @@ function drawEd(){
   const st=ed.fwd?ed.s0:ed.e-m*MIN;
   if(document.activeElement!==$('e-from'))$('e-from').value=hm(st);$('b-to').hidden=ed.run;$('b-run').hidden=!ed.run;
   $('e-time').textContent=ed.run?'':dur(m);
-  $('e-note').textContent=!ed.id&&!ed.gap&&!ed.heard&&!ed.touched.end&&!ed.touched.min?'I did not hear a time, so this is my guess.':ed.fwd&&!ed.run&&ed.e>Date.now()+MIN?`It stops by itself at ${clock(ed.e)}.`:'';
+  $('e-note').textContent=!ed.id&&!ed.gap&&!ed.heard&&!ed.touched.end&&!ed.touched.min?'I am not sure about the time, so this is my guess.':ed.fwd&&!ed.run&&ed.e>Date.now()+MIN?`It stops by itself at ${clock(ed.e)}.`:'';
   $('e-heard').textContent=$('e-raw').value;$('b-heard').hidden=ed.typed||!!ed.id;
   const tk=cfg.goals.filter(g=>g.id in ed.g).map(g=>g.name);
   $('e-tick').textContent=tk.length?'\u2713 '+tk.join(', '):'';
