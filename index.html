@@ -371,7 +371,7 @@ Admin | work | admin, report, spreadsheet, data, paperwork, print, office, lapor
 General work | work | work, working for the company, kerja
 Own project | own | side hustle, side income, freelance, build app, my app
 Study | study | study, read, learn, book, course, kitab, buku, baca, membaca, belajar, mengaji, research, podcast
-Prayer | personal | pray, prayer, solat, sembahyang, quran, zikir, dhikr, masjid, mosque, subuh, zohor, asar, maghrib, isyak
+Prayer | personal | pray, prayer, solat, salah, sembahyang, quran, zikir, dhikr, istighfar, astaghfirullah, selawat, salawat, tasbih, tilawah, tadabbur, murajaah, doa, saum, puasa, fasting, dhuha, tahajjud, witir, sedekah, masjid, mosque, subuh, zohor, asar, maghrib, isyak
 Meals | personal | eat, ate, lunch, dinner, breakfast, cook, makan, masak
 Exercise | personal | gym, exercise, workout, jog, run, walk, senaman, bersenam, berjalan, berlari
 Travel | personal | drive, driving, commute, travel, traffic, memandu
@@ -440,9 +440,9 @@ if(cfg.ui==='ms'){
 setCats();
 function parseRules(t){return t.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&catKey(p[1])).map(p=>({act:p[0],cat:catKey(p[1]),kw:p.slice(2).join(' ').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)}))}
 let RULES=parseRules(cfg.rules);
-if((cfg.rv||1)<5){                     // bring new listening words to people who already had the app
+if((cfg.rv||1)<6){                     // bring new listening words to people who already had the app
   for(const n of parseRules(RULES0)){const o=RULES.find(x=>x.act===n.act);if(o)o.kw=[...new Set([...o.kw,...n.kw])];else if(n.act==='Family and friends')RULES.push(n)}
-  keepRules();cfg.rv=5;if(cfg.lang==='en-US')cfg.lang='en-SG';saveCfg();
+  keepRules();cfg.rv=6;if(cfg.lang==='en-US')cfg.lang='en-SG';saveCfg();
 }
 function kwRe(k){
   const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),l=k.slice(-1);
@@ -533,7 +533,7 @@ function shorter(x){
   const c=x.indexOf(': ');if(c>0&&n(x)>5){const h=x.slice(0,c),t=x.slice(c+2).replace(/^(a|an|the)\s+/i,'').replace(/(\S\s+\S*|\S)\s+(standing|sitting|in front|behind|who|which|that|because)\b.*$/i,'$1');return /^(read|baca|study|belajar|watch|listen|research|tengok)/i.test(h)?h.split(' ')[0]+': '+(/^\d|^how\b/i.test(t)?cut(t,3,5):cut(t,1,4)):cut(h,2,5)}
   return cut(x,2,5);
 }
-const withCount=(x,t)=>{const m=/\b(\d+) (pages?|chapters?|videos?|posts?|questions?|juz|surahs?|rakaats?|km|muka surat|bab|soalan|helai)\b/.exec(norm(t));if(!m||new RegExp('\\b'+m[1]+'\\b').test(norm(x)))return x;
+const withCount=(x,t)=>{const m=/\b(\d+) (pages?|chapters?|videos?|posts?|questions?|juz|surahs?|rakaats?|km|muka surat|bab|soalan|helai|times|kali)\b/.exec(norm(t));if(!m||new RegExp('\\b'+m[1]+'\\b').test(norm(x)))return x;
   const u=+m[1]>1&&/^(page|chapter|video|post|question|surah|rakaat)$/.test(m[2])?m[2]+'s':m[2];return (x+', '+m[1]+' '+u)};
 function summarise(t,act){const x=sumUp(t,act).replace(TAIL,'').replace(/\s+(?:at|to|from|pukul|jam|hingga|sampai)\s+\d{1,2}(?:[:.]\d{2})?$/i,'');return x.length>1?withCount(shorter(x),t):act&&!/^(Other|General work)$/.test(act)?act:x}
 function sumUp(t,act){
@@ -564,7 +564,7 @@ function sumUp(t,act){
 }
 
 /* ---------- goals ---------- */
-const SYN={english:'inggeris',inggeris:'english',arab:'arabic',arabic:'arab',selawat:'salawat solawat',read:'baca membaca',book:'buku kitab',exercise:'senaman bersenam workout gym',workout:'exercise senaman bersenam gym',pray:'solat sembahyang',solat:'pray prayer sembahyang',write:'tulis menulis',study:'belajar',quran:'mengaji',sleep:'tidur',walk:'berjalan jalan',run:'berlari lari jog',baca:'read membaca',buku:'book',belajar:'study',senaman:'exercise workout gym bersenam'};
+const SYN={english:'inggeris',inggeris:'english',arab:'arabic',arabic:'arab',selawat:'salawat solawat salawaat',salawat:'selawat solawat',solawat:'selawat salawat',istighfar:'istigfar istighfaar astaghfirullah',istigfar:'istighfar astaghfirullah',saum:'puasa fasting sawm siyam',sawm:'saum puasa fasting',puasa:'saum sawm fasting',fasting:'puasa saum',fast:'puasa saum',zikir:'dhikr dzikir',dhikr:'zikir',salah:'solat pray prayer sembahyang',sedekah:'sadaqah charity',read:'baca membaca',book:'buku kitab',exercise:'senaman bersenam workout gym',workout:'exercise senaman bersenam gym',pray:'solat sembahyang',solat:'pray prayer sembahyang',write:'tulis menulis',study:'belajar',quran:'mengaji',sleep:'tidur',walk:'berjalan jalan',run:'berlari lari jog',baca:'read membaca',buku:'book',belajar:'study',senaman:'exercise workout gym bersenam'};
 const root=w=>w.length>4&&/s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w,PLAIN=/^(books?|buku|daily|every|day|more|setiap|hari|time|a|the|my)$/;
 const wordHit=(w,t)=>[w,root(w),...(SYN[root(w)]||'').split(' ')].some(x=>x&&kwRe(x).test(t));
 // "Read books" is ticked by "reading a book", "I read 10 pages" and "saya baca buku"
@@ -650,14 +650,41 @@ $('g-del').onclick=()=>{if(confirm('Delete this goal? Your records stay.')){cfg.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,stopMic=null;
 /* phones end voice typing at the first pause, so start again until the person taps done, or is quiet for a while */
-const known=t=>{let n=0;for(const x of RULES)for(const k of x.kw)if(kwRe(k).test(t))n++;for(const g of cfg.goals)if(gHit(g,t,''))n+=2;return n+(range(t,Date.now())||spoken(t)?1:0)};
-const pickAlt=x=>{let b=x[0].transcript,n=x.length>1?known(b):0;for(let i=1;i<x.length;i++){const k=known(x[i].transcript);if(k>n){n=k;b=x[i].transcript}}return b};
+/* Islamic words often come back as English nonsense, "is the far" for istighfar. Clear ones are put right anywhere,
+   ones that are also normal English only right after "I do", "I did" or "buat" */
+const DEEN=[
+['istighfar',"i?s?ti[gkq]h?far|is?t[ie][gkq]+[hw]?[aeo]*(?:fa|pha|fo)r+|isti ?(?:far|fur|gaffar|ghafar|ghfar)|(?:is|east|it's|its|his) (?:the|thee|a|to|tick|take|tik|ti|tea|dig|big) ?(?:g?h?a? ?)(?:far|for far|fire|father far|guffar|gaffer)|(?:stick|steak|stig|stake|stiff) ?far|estate far|easty far|is thick far|istifar|astaghfar","is(?:n't| it| that)? (?:too )?(?:far|for)|sticker|mister far|star far"],
+['astaghfirullah',"asta?gh?f[iu]r+ ?ul+ah?|as ?ta(?:g|r)? ?f[ie]r ?(?:ul+ah|allah|all a)",""],
+['selawat',"[sz][aeo]l+a ?w[aou]t+|sh?alawat|(?:salah|sala|sela|seller|sell a|cellar|salad|sallow|solo|sailor|sila|celah|salla|selah) ?(?:what|watt?|wat|was at|wart|water|word|where at)|cell a what|slow what","salvat(?:e|ion)|salva|salary|saliva|cell what|the lava"],
+['saum',"s[ao]w[mu]m?|saum|siyam|see yam|sia?m sunat","psalms?|some|song|sum|sauna|so(?:am| I'm)|home|storm|swam|zoom|foam|swarm"],
+['zikir',"z[ie]kh?[ie]r|dh?ikh?[iu]?r|z[iy]c?ker|thik+[ie]r|(?:zee|the|di) (?:kir|keer|kirk)|zip? kir|sikir|zeker","seeker|thicker|vicar|ticker|sicker|speaker|kicker|deeper|the car|zipper"],
+['tasbih',"tas ?bi+h?|tas ?be[eh]?|tasbeeh?","task be|test me|that's b[ey]e?"],
+['tahajjud',"ta ?haj+[uoa]?d|to ?hajj+ ?(?:ud|would|good|odd)|the hajj (?:would|good|odd)|ta ha ?jude?|taha? ?jud+|tahajut","the high judge|to judge"],
+['dhuha',"dh?u ?ha|doo ?ha|zuha|do ?ha|duhaa","do her|to her|the hot|dua ha"],
+['witir',"wit[ie]r|wit ?tir|weet ?tear","winter|water|we tear|witter"],
+['tilawah',"tila+wah?|tilawat|ti ?lawah?|tea lawa|till ?(?:a|hour) ?wa",""],
+['tadabbur',"tad+ab+[uo]r|ta ?da ?bor|the dabbur|today ?bur",""],
+['murajaah',"mura?ja+[' ]?ah?|moo ?raja ?a?h?|mura ?ja ?a",""],
+['Quran',"qu?r['’ ]?a+n|al ?qu?ran|kor+an|[ck]u?ran|qoran","crown|corn|current|your on|her on|iran|coron"],
+['solat',"solah?t|s[ao]l+a[ht]|sho?lat","solid|so let|salad|so lat|sold|salon|so that|solo|soul at"],
+['subuh',"su+bu+h?|soo ?boo|subah","suburb|sue bo?o"],
+['zohor',"z[ou]h[ou]r|zu ?hur|zoo ?h(?:ur|our)|dh?uhr",""],
+['maghrib',"magh?ri+[bp]|mag ?rib|mug ?rib|ma ?grip",""],
+['isyak',"isya[k']?|isha+['k]?|is ?yak","a shot|e ?shock|issue"],
+['puasa',"pu ?wasa|poo ?asa|puasa|pua ?sa","pure sir|who asa"],
+['sedekah',"s[ae]d[ae]kah?|sadaqa+h?|said? a ?ka|sad ?a ?ka","said a car|sad car"],
+['doa',"doaa?","door|doer"],
+['muhasabah',"mu ?hasa ?bah?|moo ?hasa ?ba|muhas+aba",""]
+].map(([w,any,near])=>[w,new RegExp(`(?<![\\p{L}\\p{N}'])(?:${any})(?![\\p{L}\\p{N}'])`,'giu'),near?new RegExp(`(?<=\\b(?:i|we|already|just|and|then|to|also|was|am|i'm) (?:already |just |also )?(?:do|did|done|doing|perform(?:ed)?|recite[d]?|make|made|finish(?:ed)?)(?: my| the| a)? |\\b(?:buat|dah|sudah|sedang|lepas|selesai) (?:buat )?)(?:${near})(?=$|[.,!?]| (?:\\d|a hundred|one hundred|for|from|at|about|today|this|in|on|times|kali|and|then|starting|already|just|after|before|tadi|pagi|petang|malam|pukul|selama|seratus|sunat|prayer|with)\\b)`,'giu'):null]);
+const deen=t=>{for(const[w,any,near]of DEEN){t=t.replace(any,w);if(near)t=t.replace(near,w)}return t};
+const known=t0=>{const t=deen(t0);let n=0;for(const d of DEEN)if(new RegExp('(?<!\\p{L})'+d[0]+'(?!\\p{L})','iu').test(t))n+=2;for(const x of RULES)for(const k of x.kw)if(kwRe(k).test(t))n++;for(const g of cfg.goals)if(gHit(g,t,''))n+=2;return n+(range(t,Date.now())||spoken(t)?1:0)};
+const pickAlt=x=>{let b=x[0].transcript,n=x.length>1?known(b):0;for(let i=1;i<x.length;i++){const k=known(x[i].transcript);if(k>n){n=k;b=x[i].transcript}}return deen(b)};
 let relang=null;
 function listen(show,done){
   if(stopMic){stopMic();return}
   if(!SR){done('');toast('This browser has no voice typing. Tap the box and use the microphone on your keyboard.');return}
   let kept='',now='',err='',over=false,quiet=Date.now()+4000,fails=0,quit=false;
-  const all=()=>(kept+' '+now).trim();
+  const all=()=>deen((kept+' '+now).trim());
   const finish=()=>{over=true;stopMic=null;rec=null;talking=false;const text=all();show('',false);
     if(quit)return;if(text)return done(text);
     toast({'not-allowed':'The microphone is blocked. Allow it for this site in your browser settings.','service-not-allowed':'Voice typing is blocked on this phone. Type it instead.','network':'Voice needs internet. Type it instead.','audio-capture':'Another app is using the microphone, maybe a call. End it, then try again.','aborted':'Another app is using the microphone, maybe a call. End it, then try again.','language-not-supported':'This phone cannot hear that language. Change it in Settings.'}[err]||'I did not hear anything. Tap and speak again.')};
@@ -666,7 +693,7 @@ function listen(show,done){
     r.lang=cfg.lang;r.interimResults=true;r.continuous=!/Android|iPhone|iPad/i.test(navigator.userAgent);r.maxAlternatives=4;
     r.onstart=()=>{started=true;fails=0;show(all()||'Listening. Speak now.',true)};
     r.onspeechstart=()=>{talking=true;quiet=Date.now();bump(.7)};r.onspeechend=()=>talking=false;
-    r.onresult=e=>{let t='';for(const x of e.results){const p=(x.isFinal?pickAlt(x):x[0].transcript).trim();
+    r.onresult=e=>{let t='';for(const x of e.results){const p=(x.isFinal?pickAlt(x):deen(x[0].transcript)).trim();
       // Android can repeat the whole sentence in each result
       t=!t||p.toLowerCase().startsWith(t.slice(0,-1).toLowerCase())?p:t+' '+p}if(t!==now)bump(1);now=t;quiet=Date.now();show(all(),true)};
     r.onerror=e=>err=e.error;
