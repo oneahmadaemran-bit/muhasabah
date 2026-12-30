@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 @font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
-:root{--rail:0px;--bg:#e3e4e7;--card:#fff;--ink:#24262a;--soft:#5b5f66;--line:#e8e9eb;--fill:#f1f2f4;--accent:#ffcb45;--onac:#24262a;--bad:#b0342b;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#1b1c1f;--card:#292b2f;--ink:#f3f3f4;--soft:#b3b6bc;--line:#3b3e43;--fill:#373a3f;--bad:#ffa69d;color-scheme:dark}}
+:root{--rail:0px;--bg:#e3e4e7;--card:#fff;--ink:#24262a;--soft:#5b5f66;--line:#e8e9eb;--fill:#f1f2f4;--accent:var(--a-l,#ffcb45);--onac:var(--o-l,#24262a);--bad:#b0342b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1c1f;--card:#292b2f;--ink:#f3f3f4;--soft:#b3b6bc;--line:#3b3e43;--fill:#373a3f;--accent:var(--a-d,#ffcb45);--onac:var(--o-d,#24262a);--bad:#ffa69d;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;padding-left:var(--rail);background:var(--bg);color:var(--ink);font:400 17px/1.47 Nunito,ui-rounded,system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
@@ -61,7 +61,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;st
 #d-hear{max-width:none;height:100dvh;max-height:none;border-radius:0;background:var(--bg);color:var(--ink);margin:0}
 .hear{height:100dvh;max-width:560px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
 .ask{font-size:19px;font-weight:700}.said{flex:1 1 0;min-height:0;width:100%;margin:22px 0;font-size:29px;line-height:1.3;font-weight:700;overflow:auto;overflow-wrap:anywhere}
-#h-lang{justify-content:center}#h-lang{flex-wrap:nowrap;gap:6px}#h-lang button{font-size:15px;min-height:44px;padding:8px 11px;white-space:nowrap;background:rgba(0,0,0,.14);color:inherit}#h-lang button[aria-pressed=true]{background:#fff!important;color:#17181a!important}.hear .link{margin-bottom:70px;padding:10px 18px}.hint{margin-top:42px;font-weight:600}
+#h-lang{justify-content:center}#h-lang{flex-wrap:nowrap;gap:6px}#h-lang button{font-size:15px;min-height:44px;padding:8px 11px;white-space:nowrap;background:rgba(0,0,0,.14);color:inherit}#h-lang button[aria-pressed=true]{background:var(--onac)!important;color:var(--accent)!important}.hear .link{margin-bottom:70px;padding:10px 18px}.hint{margin-top:42px;font-weight:600}
 .orb{--v:0;position:relative;width:116px;height:116px;flex:none;border:0;border-radius:50%;background:none;padding:0;color:#fff}
 .orb i{position:absolute;inset:0;border-radius:50%;background:#fff;opacity:.6;transform:scale(calc(1.06 + var(--v)*.28))}
 .orb i:nth-child(1){background:#fff;opacity:.28;transform:scale(calc(1.3 + var(--v)*1.05))}.orb i:nth-child(2){background:#fff;opacity:.42;transform:scale(calc(1.18 + var(--v)*.62))}
@@ -145,8 +145,8 @@ nav button:hover{color:var(--ink)}
 #art{display:none}
 /* ---------- bold look: paper, ink, one red ---------- */
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-[data-look=bold]{--s1:#cfc8c1;--s2:#6b6560;--s3:#7a736e;--s4:#3d3936;--l1:#fff1cf;--l2:#f3dcae;--w1:#26231f;--w2:#34302d;--w3:#1d1b19;--deep:#171514;--block:#d9211e;--askc:#fff;--bg:#ebe4de;--card:#ebe4de;--ink:#171514;--soft:#5a524d;--line:#bdb3ab;--fill:#ddd4cc;--accent:#d9211e;--onac:#fff;--bad:#a81d1b;--red:#c02523;color-scheme:light}
-@media(prefers-color-scheme:dark){[data-look=bold]{--s1:#ffc926;--s2:#d99a00;--s3:#a87200;--s4:#6e4900;--l1:#ff2a1f;--l2:#d3160e;--w1:#0d0900;--w2:#1f1500;--w3:#050300;--deep:#000;--block:none;--askc:#ff4a40;--bg:#000;--card:#000;--ink:#ebe4de;--soft:#b3a9a2;--line:#4a4441;--fill:#2b2725;--bad:#ff8b84;--red:#ff5a52;color-scheme:dark}}
+[data-look=bold]{--deep:#171514;--block:var(--accent);--askc:var(--onac);--bg:var(--p-l,#ebe4de);--card:var(--bg);--ink:#171514;--soft:#5a524d;--line:#bdb3ab;--fill:#ddd4cc;--accent:var(--a-l,#d9211e);--onac:var(--o-l,#fff);--bad:#a81d1b;--red:#c02523;color-scheme:light}
+@media(prefers-color-scheme:dark){[data-look=bold]{--deep:#000;--block:none;--accent:var(--a-d,#d9211e);--onac:var(--o-d,#fff);--askc:var(--k-d,#ff4a40);--bg:#000;--card:#000;--ink:#ebe4de;--soft:#b3a9a2;--line:#4a4441;--fill:#2b2725;--bad:#ff8b84;--red:#ff5a52;color-scheme:dark}}
 [data-look=bold] body{font-family:Archivo,system-ui,sans-serif}
 [data-look=bold] :is(h1,h2,h3,.btn,.ask){text-transform:uppercase;font-weight:900;letter-spacing:-.012em}
 [data-look=bold] :is(h2,h3){font-size:34px;font-stretch:66%;line-height:.95;letter-spacing:0}
@@ -158,7 +158,7 @@ nav button:hover{color:var(--ink)}
 [data-look=bold] .cat .l{font-weight:800;font-size:18px}[data-look=bold] .cat .num{font-weight:900}
 [data-look=bold] .log strong,[data-look=bold] .log b,[data-look=bold] td b{font-weight:800}
 [data-look=bold] :is(input:not([type=checkbox]),select,textarea){border:2px solid var(--ink);background:var(--bg)}
-[data-look=bold] .chips button[aria-pressed=true]{color:#fff}
+[data-look=bold] .chips button[aria-pressed=true]{color:var(--onac)}
 [data-look=bold] .seg{border:3px solid var(--ink);padding:0;background:none}[data-look=bold] .seg button{font-weight:800;text-transform:uppercase;min-height:50px}
 [data-look=bold] .head button{background:var(--ink);color:var(--bg)}
 [data-look=bold] .wrap .empty{background:var(--fill)}
@@ -166,18 +166,20 @@ nav button:hover{color:var(--ink)}
 [data-look=bold] .slab .in{text-align:left;padding:calc(14px + env(safe-area-inset-top)) 20px 0;position:relative}
 [data-look=bold] :is(#date,#hi,#ask,#since){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
 [data-look=bold] #art{display:block;margin:0 -20px}[data-look=bold] #art svg{display:block;width:100%;height:auto}
-[data-look=bold]{--fade:none}.f1{filter:url(#g0)}.f2{filter:url(#g1)}@media(prefers-color-scheme:dark){[data-look=bold]{--fade:inline}.f1{filter:url(#o0)}.f2{filter:url(#o1)}}.full{mix-blend-mode:multiply}@media(prefers-color-scheme:dark){.full{mix-blend-mode:normal}}#s-prev{display:block;max-width:150px;max-height:190px;margin-bottom:12px;background:var(--accent)}#h-fig{display:none}[data-look=bold] #h-fig{display:block;position:absolute;left:0;bottom:0;height:74dvh;max-width:100%;object-fit:contain;object-position:left bottom;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.25) brightness(calc(.12 + var(--v,0)*1.7));pointer-events:none}[data-look=bold] #h-fig[hidden]{display:none}[data-look=bold] .hear>*:not(#h-fig){position:relative}.hear>*:not(.said){flex:none}.gr{opacity:.42}@media(prefers-color-scheme:dark){.gr{opacity:.16}}[data-look=bold] #cap{display:block}#cap{display:none;background:var(--deep);color:#ebe4de;margin:-1px -20px 0;padding:12px 20px 14px;font-size:15px;font-weight:600}
+[data-look=bold]{--fade:none}.f1{filter:url(#g0)}.f2{filter:url(#g1)}@media(prefers-color-scheme:dark){[data-look=bold]{--fade:inline}.f1{filter:url(#o0)}.f2{filter:url(#o1)}[data-silver] .f1{filter:url(#g0)}[data-silver] .f2{filter:url(#g1)}}[data-look=bold][data-ink] #d-hear{background:#171514;color:var(--accent)}[data-look=bold][data-ink] #h-fig{mix-blend-mode:normal;filter:url(#o1) brightness(calc(.35 + var(--v,0)*1.1))}[data-look=bold][data-ink] .orb i{border-color:var(--accent)}[data-look=bold][data-ink] .orb span{background:var(--accent);color:#171514}[data-ink] #h-lang button[aria-pressed=true]{background:var(--accent)!important;color:#171514!important}[data-ink] #h-lang button[aria-pressed=false]{background:rgba(255,255,255,.16)}
+[data-look=bold] #mic,[data-look=bold] .hab .done span{border:2px solid rgba(255,255,255,.42)}
+.sw{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.sw button{border:0;background:none;padding:0;font-size:12px;line-height:1.15;color:var(--soft);display:grid;gap:5px;justify-items:center;align-content:start}.sw i{width:100%;max-width:58px;aspect-ratio:1;border-radius:14px}.sw [aria-pressed=true]{color:var(--ink);font-weight:800}.sw [aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}[data-look=bold] .sw i{border-radius:0}.full{mix-blend-mode:multiply}@media(prefers-color-scheme:dark){.full{mix-blend-mode:normal}}#s-prev{display:block;max-width:150px;max-height:190px;margin-bottom:12px;background:var(--accent)}#h-fig{display:none}[data-look=bold] #h-fig{display:block;position:absolute;left:0;bottom:0;height:74dvh;max-width:100%;object-fit:contain;object-position:left bottom;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.25) brightness(calc(.12 + var(--v,0)*1.7));pointer-events:none}[data-look=bold] #h-fig[hidden]{display:none}[data-look=bold] .hear>*:not(#h-fig){position:relative}.hear>*:not(.said){flex:none}.gr{opacity:.42}@media(prefers-color-scheme:dark){.gr{opacity:.16}}[data-look=bold] #cap{display:block}#cap{display:none;background:var(--deep);color:#ebe4de;margin:-1px -20px 0;padding:12px 20px 14px;font-size:15px;font-weight:600}
 [data-look=bold] #habits{background:var(--deep);margin:0 -20px;padding:0 20px}[data-look=bold] .hab{margin:0;padding:0 0 14px;justify-content:flex-start;gap:4px 8px}
-[data-look=bold] .hab button{font-weight:800}[data-look=bold] .hab span{background:none;border:2px solid #ebe4de;color:#ebe4de}[data-look=bold] .hab .done span{background:var(--accent);border-color:var(--accent);color:#fff}
-[data-look=bold] .hab .box{border-color:currentColor}[data-look=bold] .hab .done .box{background:#fff;color:#a81d1b;border-color:#fff}
+[data-look=bold] .hab button{font-weight:800}[data-look=bold] .hab span{background:none;border:2px solid #ebe4de;color:#ebe4de}[data-look=bold] .hab .done span{background:var(--accent);border-color:var(--accent);color:var(--onac)}
+[data-look=bold] .hab .box{border-color:currentColor}[data-look=bold] .hab .done .box{background:var(--onac);color:var(--accent);border-color:var(--onac)}
 [data-look=bold] #type{padding:12px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 [data-look=bold] nav{background:var(--deep)}[data-look=bold] nav button{color:#b3a9a2}[data-look=bold] nav button[aria-current=page]{color:#fff}
 [data-look=bold] #mic{border-radius:0;box-shadow:0 0 0 6px var(--deep)}
 [data-look=bold] dialog{border-top:10px solid var(--accent)}[data-look=bold] dialog h2{font-size:48px;font-stretch:62%}
-[data-look=bold] #d-hear{background:#d9211e;color:#fff;border:0}[data-look=bold] #d-hear :focus-visible{outline-color:#fff}
+[data-look=bold] #d-hear{background:var(--accent);color:var(--onac);border:0}[data-look=bold] #d-hear :focus-visible{outline-color:currentColor}
 [data-look=bold] .hear{text-align:left;align-items:stretch}[data-look=bold] .ask{font-size:clamp(66px,21vw,110px);font-stretch:62%;line-height:.86}[data-look=bold] .said{font-size:32px;font-weight:800;line-height:1.12}
-[data-look=bold] :is(.orb,.hint){align-self:center}[data-look=bold] .orb{width:96px;height:96px}[data-look=bold] .hint{margin-top:66px}[data-look=bold] .hear .link{color:#fff;align-self:center;text-decoration:underline;text-underline-offset:4px}
-[data-look=bold] :is(.orb i,.orb span){border-radius:0}[data-look=bold] .orb span{background:var(--deep)}[data-look=bold] .orb i{background:none!important;border:5px solid #fff;opacity:1!important}
+[data-look=bold] :is(.orb,.hint){align-self:center}[data-look=bold] .orb{width:96px;height:96px}[data-look=bold] .hint{margin-top:66px}[data-look=bold] .hear .link{color:inherit;align-self:center;text-decoration:underline;text-underline-offset:4px}
+[data-look=bold] :is(.orb i,.orb span){border-radius:0}[data-look=bold] .orb span{background:var(--deep)}[data-look=bold] .orb i{background:none!important;border:5px solid var(--onac);opacity:1!important}
 @media(min-width:900px){[data-look=bold] .slab .in{max-width:640px;padding:20px 20px 0}[data-look=bold] #art{background:var(--bg)}
 [data-look=bold] nav button[aria-current=page]:before{background:var(--accent);border-radius:0}[data-look=bold] #goals{gap:0 32px}[data-look=bold] #mic{box-shadow:0 0 0 6px var(--bg)}
 [data-look=bold] #v-today{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);max-width:1140px;margin:0 auto}[data-look=bold] #v-today[hidden]{display:none}#nowbox{grid-column:1/-1}[data-look=bold] #v-today .wrap{display:block;width:100%;padding-top:14px}}
@@ -208,12 +210,14 @@ nav button:hover{color:var(--ink)}
 
 <main id="v-settings" class="wrap" hidden>
   <div class="head"><h1>Settings</h1></div>
-  <div class="set card">
+  <h2>My style</h2>
+  <div class="set"><div><span class="lab">Colour</span><div class="sw" id="s-col"></div></div>
     <div><label for="s-look">Look</label><select id="s-look"><option value="bold">Bold</option><option value="calm">Calm</option></select></div>
-    <div id="s-figw"><label for="s-fig">Picture on the front page</label><select id="s-fig"><option value="man">Man in prayer</option><option value="warrior">Warrior</option><option value="building">Building</option><option value="own">My own picture</option></select>
+    <div id="s-figw"><label for="s-fig">Picture on the front page</label><select id="s-fig"><option value="man">Man in prayer</option><option value="reader">Hooded reader</option><option value="own">My own picture</option></select>
       <div id="s-own" style="margin-top:12px" hidden><img id="s-prev" alt="My picture in one colour" hidden><input type="file" id="s-file" accept="image/*" hidden><div class="row"><button class="btn" id="s-pick">Choose a picture</button></div>
-      <label class="check"><input type="checkbox" id="s-cut" checked>Remove a plain background</label><p class="small soft">The app makes it one colour. A person against a plain wall, or a cut-out PNG, works best. The picture stays on this device.</p></div></div>
-    <div><label for="s-name">Your name (shown on reports)</label><input id="s-name" maxlength="60" autocomplete="name"></div>
+      <label class="check"><input type="checkbox" id="s-cut" checked>Remove a plain background</label><p class="small soft">The app makes it one colour. A person against a plain wall, or a cut-out PNG, works best. The picture stays on this device.</p></div></div></div>
+  <h2>About me</h2>
+  <div class="set"><div><label for="s-name">Your name (shown on reports)</label><input id="s-name" maxlength="60" autocomplete="name"></div>
     <div class="two">
       <div><label for="s-int">Check in every</label><select id="s-int"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></div>
       <div><label for="s-lang">I speak</label><select id="s-lang"><option value="en-SG">English (Malaysia, Singapore)</option><option value="en-US">English (US)</option><option value="ms-MY">Bahasa Melayu</option><option value="id-ID">Bahasa Indonesia</option></select></div>
@@ -345,7 +349,8 @@ const OWNHINT=/\b(side hustle|side income|personal brand(ing)?|my own (business|
 const K='muhasabah.';
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{toast('This phone could not save. Free some space, then try again.');return false}};
-let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],notes:{},look:'bold',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
+let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],notes:{},look:'bold',color:'',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
+if(!['man','reader','own'].includes(cfg.fig))cfg.fig='man';
 let rows=get('rows',[]);           // {id,s,min,cat,act,sum,raw,u,syn,del}
 const saveCfg=()=>put('cfg',cfg), saveRows=()=>put('rows',rows);
 const live=()=>rows.filter(r=>!r.del).sort((a,b)=>a.s-b.s);
@@ -585,7 +590,7 @@ function hear(done){
   let first=true;
   listen((t,on)=>{
     if(!on){$('d-hear').close();return}
-    if(first){first=false;drawLang();$('h-text').textContent='';aim=lv=0;{const f=cfg.fig==='own'?pic?.d||'prayer.webp':cfg.fig==='building'?'':cfg.fig==='warrior'?'warrior.webp':'prayer.webp';$('h-fig').hidden=cfg.look!=='bold'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
+    if(first){first=false;drawLang();$('h-text').textContent='';aim=lv=0;{const f=cfg.fig==='own'?pic?.d||'prayer.webp':cfg.fig==='reader'?'reader.webp':'prayer.webp';$('h-fig').hidden=cfg.look!=='bold'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
     $('h-text').textContent=t;$('h-text').scrollTop=1e6},
   t=>{if(t)buzz([25,60,25]);done(t)});
 }
@@ -728,42 +733,38 @@ function drawSlab(){
   $('ask').textContent=part==='night'?'How was your day?':`How is your ${part} going?`;
   $('since').textContent=last>=day0(now)?`You last shared ${ago(Math.max(0,Math.floor((now-last)/MIN)))}.`:'Tap the round button and tell me, whenever you like.';
 }
-/* the building is your day: every lit window is 15 recorded minutes */
-const lerp=(a,b,t)=>a+(b-a)*t,PT=a=>a.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ');
-function face(x0,x1,top,step,rows,cols,pull,hz,shade,cell){
-  let o='';const at=(t,y)=>[lerp(x0,x1,t),lerp(y,hz,t*pull)],col=i=>1-Math.pow(1-i/cols,1.35);
-  for(let f=0;f<rows;f++){const y=top+f*step;
-    if(shade)o+=`<polygon points="${PT([at(0,y),at(1,y),at(1,y+step*.36),at(0,y+step*.36)])}" style="fill:${shade[0]}"/><polygon points="${PT([at(0,y+step*.36),at(1,y+step*.36),at(1,y+step),at(0,y+step)])}" style="fill:${shade[1]}"/>`;
-    for(let c=0;c<cols;c++){const a=col(c+.1),b=col(c+.9);if(cell(f,c))o+=`<polygon points="${PT([at(a,y+step*.45),at(b,y+step*.45),at(b,y+step*.93),at(a,y+step*.93)])}" style="fill:${cell(f,c)}"/>`}}
-  return o;
-}
 function drawArt(min){
   if(cfg.look!=='bold')return;
-  const R=8,A=7,B=3,all=R*(A+B),lit=Math.min(all,Math.round(min/15)),now=Date.now(),word=dlab(now,{weekday:'long'}).toUpperCase(),h=new Date(now).getHours();
+  const now=Date.now(),word=dlab(now,{weekday:'long'}).toUpperCase(),h=new Date(now).getHours();
   // the day's name always fills the full width, so measure it first
   const cx=document.createElement('canvas').getContext('2d');cx.font='900 100px Archivo';try{cx.fontStretch='extra-condensed'}catch{}
-  const fs=Math.min(150,37600/cx.measureText(word).width*(cx.fontStretch==='extra-condensed'?1:1.5)),base=34+fs*.70,Y=base+16,own=cfg.fig==='own'&&pic,man=own||cfg.fig!=='warrior'&&cfg.fig!=='building',H=Y+(man?376:318),X=268,T=base-fs*.2,HZ=H+34,S=47;
-  const on=(f,c,right)=>(f*(A+B)+(right?A+c:c))<lit,dark=(f,c)=>['var(--w1)','var(--w2)','var(--w3)'][(f*5+c*3)%3];
-  const sil=[[X,T],[-30,lerp(T,HZ,.62)],[-30,H],[352,H],[352,lerp(T,HZ,.3)]],ask=[h<5||h>=19?'HOW WAS':'HOW IS','YOUR','DAY?'];
-  const war=cfg.fig!=='building',up=Math.min(1,min/960),FY=H-404,img=c=>own?`<image href="${pic.d}" ${pic.cut?`x="0" y="${H-414}" width="346" height="414" preserveAspectRatio="${'xMinYMax meet'}"`:`x="12" y="${Y}" width="352" height="${H-Y}" preserveAspectRatio="xMidYMid slice"`} class="${c}"`:man?`<image href="prayer.webp" x="0" y="${H-414}" width="233" height="414" class="${c}"`:`<image href="warrior.webp" x="-2" y="${FY}" width="404" height="404" class="${c}"`;
+  const fs=Math.min(150,37600/cx.measureText(word).width*(cx.fontStretch==='extra-condensed'?1:1.5)),base=34+fs*.70,Y=base+16,own=cfg.fig==='own'&&pic,man=own||cfg.fig!=='reader',H=Y+(man?376:318);
+  const ask=[h<5||h>=19?'HOW WAS':'HOW IS','YOUR','DAY?'];
+  const up=Math.min(1,min/960),FY=H-398,img=c=>own?`<image href="${pic.d}" ${pic.cut?`x="0" y="${H-414}" width="346" height="414" preserveAspectRatio="${'xMinYMax meet'}"`:`x="12" y="${Y}" width="352" height="${H-Y}" preserveAspectRatio="xMidYMid slice"`} class="${c}"`:man?`<image href="prayer.webp" x="0" y="${H-414}" width="233" height="414" class="${c}"`:`<image href="reader.webp" x="32" y="${H-346}" width="346" height="346" class="${c}"`;
   // one hue only: the same tone curve from black to bright, and the day adds the light
   const tone=(id,k,c)=>`<filter id="${id}" color-interpolation-filters="sRGB"><feComponentTransfer>${['R','G','B'].map((n,q)=>`<feFunc${n} type="table" tableValues="${[0,.015,.09,.3,.62,.9,1].map(v=>(k*Math.pow(v,c[q])).toFixed(3)).join(' ')}"/>`).join('')}</feComponentTransfer></filter>`;
   const GREY=[1,1.03,1.07],GOLD=[.72,1.12,3.4];
-  const figure=war?`<defs>${tone('g0',.4,GREY)}${tone('g1',1,GREY)}${tone('o0',.36,GOLD)}${tone('o1',1,GOLD)}</defs><g class="${own&&!pic.cut?'full':''}">${img('f1')}/>${img('f2')} style="opacity:${(up?.3+.7*Math.sqrt(up):0).toFixed(3)}"/></g><rect width="400" height="${H}" fill="url(#sh)" opacity=".8" style="display:var(--fade)"/>`
-  :`<polygon points="${PT(sil)}" style="fill:var(--s2)"/>${face(X,-30,T,S,R,A,.62,HZ,['var(--s1)','var(--s2)'],dark)}${face(X,352,T,S,R,B,.3,HZ,['var(--s3)','var(--s4)'],dark)}
-  <g clip-path="url(#cl)"><rect width="400" height="${H}" fill="url(#sh)"/><rect width="400" height="${H}" filter="url(#gr)" class="gr"/></g>${face(X,-30,T,S,R,A,.62,HZ,null,(f,c)=>on(f,c)?'var(--l1)':'')}${face(X,352,T,S,R,B,.3,HZ,null,(f,c)=>on(f,c,1)?'var(--l2)':'')}`;
-  $('art').innerHTML=`<svg viewBox="0 0 400 ${H.toFixed(0)}"><defs><filter id="gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .92 0 0 0 0 .9 0 0 0 0 .87 0 0 0 -2.6 1.5"/></filter><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" style="stop-color:var(--deep)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--deep)" stop-opacity=".96"/></linearGradient><clipPath id="cl"><polygon points="${PT(sil)}"/></clipPath></defs>
+  const figure=`<defs>${tone('g0',.4,GREY)}${tone('g1',1,GREY)}${tone('o0',.36,GOLD)}${tone('o1',1,GOLD)}</defs><g class="${own&&!pic.cut?'full':''}">${img('f1')}/>${img('f2')} style="opacity:${(up?.3+.7*Math.sqrt(up):0).toFixed(3)}"/></g><rect width="400" height="${H}" fill="url(#sh)" opacity=".8" style="display:var(--fade)"/>`;
+  $('art').innerHTML=`<svg viewBox="0 0 400 ${H.toFixed(0)}"><defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" style="stop-color:var(--deep)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--deep)" stop-opacity=".96"/></linearGradient></defs>
   <g font-family="Archivo" font-weight="900" fill="var(--ink)"><text x="12" y="20" font-size="15" style="font-stretch:80%">ASSALAMUALAIKUM${cfg.name?', '+esc(cfg.name.slice(0,14).toUpperCase()):''}</text><text x="388" y="20" font-size="15" text-anchor="end" style="font-stretch:80%">${dlab(now,{day:'2-digit',month:'2-digit',year:'2-digit'}).replace(/\//g,'.')}</text>
   <text id="word" x="200" y="${base}" text-anchor="middle" font-size="${fs}" style="font-stretch:62%">${word}</text></g>
   <rect x="12" y="${Y}" width="352" height="${H-Y}" style="fill:var(--block)"/>
   <g transform="translate(350 ${Y+6}) rotate(90)"><text font-family="Archivo" font-weight="900" font-size="54" style="font-stretch:62%" fill="var(--ink)">MUHASABAH</text></g>
   ${figure}
   <g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="33" style="font-stretch:66%${own?';paint-order:stroke;stroke:#171514;stroke-width:9px;stroke-linejoin:miter':''}">${ask.map((l,i)=>`<text x="${man?243:24}" y="${Y+(man?292:38)+i*30}">${l}</text>`).join('')}</g></svg>`;
-  $('cap').textContent=war?(min?`${dur(min)} recorded. The more you share, the more light there is.`:man?'Quiet so far. Tell me what you did.':'He is waiting in the dark. Tell me what you did.'):(lit?`${lit} window${lit>1?'s':''} lit. Each one is 15 minutes of your day.`:'Your building is dark. Tell me what you did, and it lights up.');
+  $('cap').textContent=min?`${dur(min)} recorded. The more you share, the more light there is.`:'Quiet so far. Tell me what you did.';
   const w=$('word').getBBox?.().width;if(w>1){const k=376/w;$('word').setAttribute('transform',`translate(${200-200*k} 0) scale(${k} 1)`)}
 }
 document.fonts?.load('900 40px Archivo').then(()=>{if(view==='today')drawToday()}).catch(()=>{});
-function setLook(){document.documentElement.dataset.look=cfg.look;document.querySelector('meta[name=theme-color]').content=cfg.look==='bold'?'#ebe4de':'#e3e4e7'}
+/* ready colour pairs: light accent, its text, paper, then the dark-mode accent, its text and headline, and silver or gold figure */
+const COLORS={red:['Red','#d9211e','#fff','#ebe4de','#d9211e','#fff','#ff4a40',0],green:['Green','#1c8040','#fff','#e6e9de','#1f8f48','#fff','#4fd07e',0],forest:['Dark green','#0f4a34','#fff','#e8e8dc','#1f7a56','#fff','#5cc79b',0],blue:['Blue','#1f5fd6','#fff','#e4e7ec','#2b6bea','#fff','#7ba6ff',1],navy:['Dark blue','#14275a','#fff','#e7e6e2','#3557b8','#fff','#93abf0',0],yellow:['Yellow','#ffc81e','#171514','#f1ebdc','#ffc81e','#171514','#ffc81e',0],gray:['Gray','#66686c','#fff','#e6e6e6','#7c7f84','#fff','#d5d7da',1]};
+function setLook(){
+  const h=document.documentElement,c=COLORS[cfg.color],V=['a-l','o-l','p-l','a-d','o-d','k-d'];h.dataset.look=cfg.look;
+  V.forEach((v,i)=>c?h.style.setProperty('--'+v,c[i+1]):h.style.removeProperty('--'+v));h.toggleAttribute('data-silver',!!(c&&c[7]));h.toggleAttribute('data-ink',cfg.color==='yellow');
+  document.querySelector('meta[name=theme-color]').content=cfg.look==='bold'?(c?c[3]:'#ebe4de'):'#e3e4e7';
+}
+function drawSw(){const now=cfg.color||(cfg.look==='bold'?'red':'yellow');$('s-col').innerHTML=Object.entries(COLORS).map(([k,c])=>`<button data-c="${k}" aria-pressed="${k===now}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('')}
+$('s-col').onclick=e=>{const b=e.target.closest('button');if(b){cfg.color=b.dataset.c;saveCfg();setLook();drawSw()}};
 function legend(list){return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<span><i class="dot c-${k}"></i>${CATS[k]} <b class="num">${dur(total(list,k))}</b></span>`).join('')}
 function logHTML(list){
   const items=[...list.map(r=>({t:r.s,r})),...gapsOf(list).map(g=>({t:g.s,g}))].sort((a,b)=>b.t-a.t);
@@ -963,7 +964,7 @@ let pt;function pushSettings(){if(!cfg.linked)return;clearTimeout(pt);pt=setTime
 
 /* ---------- settings ---------- */
 function drawSettings(){
-  $('s-name').value=cfg.name;$('s-look').value=cfg.look;$('s-fig').value=cfg.fig;$('s-figw').hidden=cfg.look!=='bold';ownUI();$('s-int').value=cfg.interval;$('s-lang').value=cfg.lang;$('s-url').value=cfg.url;$('s-key').value=cfg.key;
+  $('s-name').value=cfg.name;$('s-look').value=cfg.look;drawSw();$('s-fig').value=cfg.fig;$('s-figw').hidden=cfg.look!=='bold';ownUI();$('s-int').value=cfg.interval;$('s-lang').value=cfg.lang;$('s-url').value=cfg.url;$('s-key').value=cfg.key;
   $('s-rem').checked=cfg.remind;$('s-from').value=cfg.from;$('s-to').value=cfg.to;$('s-hours').hidden=!cfg.remind;$('s-rules').value=cfg.rules;
   $('targets').innerHTML=Object.entries(CATS).map(([k,v])=>{const t=cfg.targets[k]||{};return `<div class="tg"><span><i class="dot c-${k}"></i>${v}</span><select data-k="${k}" data-f="dir" aria-label="${v} target kind"><option value="">No target</option><option value="min"${t.dir==='min'?' selected':''}>At least</option><option value="max"${t.dir==='max'?' selected':''}>At most</option></select><input data-k="${k}" data-f="h" type="number" inputmode="decimal" min="0" max="168" step="0.5" placeholder="hrs" value="${t.h||''}" aria-label="${v} hours a week"${t.dir?'':' disabled'}></div>`}).join('');
   $('s-ai').value=cfg.ai;$('a-state').textContent=cfg.ai?'Claude is connected. It makes each check-in simple and answers inside this app.':'Ready to use. In Review, Ask Claude opens your own Claude account with your numbers filled in. No setup needed.';$('a-off').hidden=!cfg.ai;
@@ -974,7 +975,7 @@ $('targets').onchange=e=>{const{k,f}=e.target.dataset,t=cfg.targets[k]=cfg.targe
   if(f==='dir'){if(!e.target.value)delete cfg.targets[k];else t.dir=e.target.value;const i=$('targets').querySelector(`input[data-k="${k}"]`);i.disabled=!e.target.value;if(!e.target.value)i.value='';else i.focus()}
   else t.h=Math.max(0,Math.min(168,+e.target.value||0));saveCfg()};
 const bind=(id,k,f=x=>x.value,p)=>$(id).onchange=()=>{cfg[k]=f($(id));saveCfg();if(id==='s-rem')$('s-hours').hidden=!cfg.remind;if(p)pushSettings()};
-$('s-look').onchange=()=>{cfg.look=$('s-look').value;saveCfg();setLook();$('s-figw').hidden=cfg.look!=='bold'};
+$('s-look').onchange=()=>{cfg.look=$('s-look').value;saveCfg();setLook();drawSw();$('s-figw').hidden=cfg.look!=='bold'};
 $('s-fig').onchange=()=>{cfg.fig=$('s-fig').value;saveCfg();ownUI()};
 /* my own picture: made one colour here on the device, never uploaded */
 let pic=get('pic',null),picSrc=null;
