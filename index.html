@@ -418,6 +418,7 @@ if((cfg.rv||1)<4){                     // bring new listening words to people wh
 }
 function kwRe(k){
   const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),l=k.slice(-1);
+  if(k==='teach')return /(?:^|[^\p{L}\p{N}])(?:teach(?:es|ing)?|taught)(?![\p{L}\p{N}])/iu;
   let f=e+'(?:'+(/[a-z]/.test(l)?l+'?':'')+'(?:s|es|ed|ing))?';
   if(l==='e')f=e.slice(0,-1)+'(?:e|es|ed|ing)';
   if(l==='y')f=e.slice(0,-1)+'(?:y|ys|ying|ies|ied)';
@@ -485,7 +486,22 @@ const NW=Object.keys(NUM).join('|');
 // "started work at 9 a.m." keeps only "work"
 const bare=x=>' '+x.replace(/^(start|beg|mula|bermula|finish|end|done|habis|siap|tamat|until|till|sampai|hingga)\p{L}*\s*/iu,'').replace(/\b(from|at|by|around|about|since|pukul|jam|dari|daripada|pada|sejak)?\s*\d.*$/i,'').replace(/\b(from|at|by|around|since|pukul|jam|dari|daripada|pada|sejak)\s*$/i,'')+' ';
 const TAIL=/[\s,]+(?:(?:so|and|it|start(?:ed|ing|s)?|finish(?:ed)?|begin|began|bermula|mula|habis|sampai|hingga|until|till|from|at|dari|daripada|pukul|jam|setengah|suku|a\.?m\.?|p\.?m\.?|this|morning|evening|afternoon|night|pagi|petang|malam)\b\.?[\s,]*)+$/i;
-function summarise(t,act){const x=sumUp(t,act).replace(TAIL,'').replace(/\s+(?:at|to|from|pukul|jam|hingga|sampai)\s+\d{1,2}(?:[:.]\d{2})?$/i,'');return x.length>1?x:act&&!/^(Other|General work)$/.test(act)?act:x}
+/* five words or so: the main thing, without where, when and why */
+function shorter(x){
+  const n=y=>y.split(/\s+/).length,up=y=>y?y[0].toUpperCase()+y.slice(1):y;
+  const cut=(y,min,max)=>{y=y.trim();if(n(y)<=max)return y;const w=y.split(/\s+/);
+    for(let i=min;i<=max;i++)if(/^(for|about|at|on|in|of|with|from|by|near|and|because|while|that|who|which|standing|untuk|tentang|di|dekat|dengan|dan|yang|sebab|pasal)$/i.test(w[i]))return w.slice(0,i).join(' ');
+    return w.slice(0,max).join(' ').replace(/\s+(to|for|the|a|an|my|and|of|in|with|on|at|from|about|dengan|di|ke|yang|untuk)$/i,'')};
+  x=x.replace(/\s+(?:about|pasal|tentang)\s+(?:some |a few |many |all |random )?(?:things?|stuff|something|everything|life|macam-macam|benda|hal)\b.*$/i,'')
+   .replace(/\bhow (?:i|we|to)?\s*(?:want to |should |can |will )?(?:do|make|build|use)\s+/i,'');
+  // "sitting with my friend talking" is about the talking
+  const p=/^(?:sit|sitting|sat|stand|standing|stood|lying|hanging out|duduk|lepak)\b(?: down| here| there)?\s*((?:with|dengan)\s+.+?)?[\s,]*(?:and |while |sambil )?\b(\p{L}{3,}ing|borak|berbual|sembang|cakap|makan|baca|tengok)\b(.*)$/iu.exec(x);
+  if(p)x=up(p[2])+(p[3].trim()?p[3]:p[1]?' '+p[1]:'');
+  x=x.replace(/^(talk|talking|talked|chat|chatting|speaking) with\b/i,'$1 to');
+  const c=x.indexOf(': ');if(c>0&&n(x)>5){const h=x.slice(0,c),t=x.slice(c+2).replace(/^(a|an|the)\s+/i,'').replace(/(\S\s+\S*|\S)\s+(standing|sitting|in front|behind|who|which|that|because)\b.*$/i,'$1');return /^(read|baca|study|belajar|watch|listen|research|tengok)/i.test(h)?h.split(' ')[0]+': '+(/^\d|^how\b/i.test(t)?cut(t,3,5):cut(t,1,4)):cut(h,2,5)}
+  return cut(x,2,5);
+}
+function summarise(t,act){const x=sumUp(t,act).replace(TAIL,'').replace(/\s+(?:at|to|from|pukul|jam|hingga|sampai)\s+\d{1,2}(?:[:.]\d{2})?$/i,'');return x.length>1?shorter(x):act&&!/^(Other|General work)$/.test(act)?act:x}
 function sumUp(t,act){
   t=t.replace(/\b(uh+|um+|er+|hmm+)\b[\s,.]*/gi,'');
   let s=' '+t.replace(/\s+/g,' ')+' ';
@@ -495,7 +511,7 @@ function sumUp(t,act){
      .replace(/\b(um+|uh+|er+|hmm+|lah|kan|you know|i mean|basically|actually|literally|like,)(?=[\s,.])/gi,' ')
      .replace(/\b(right now|currently|just now|at the moment|tadi|sekarang)\b/gi,' ')
      .replace(/\b(\p{L}+)(\s+\1\b)+/giu,'$1').replace(/\b(\p{L}{4,}?)(e?)(ing|ed)?[\s,]+\1(e|es|ing|ed|s)?\b/giu,(m,a,b,c)=>a+b+(c||'')).replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
-  const tidy=x=>{x=x.trim();for(let i=0;i<4;i++)x=x.replace(/^[\s,.]*(so|okay|ok|alright|well|and|then|yeah|from|now|hello|right now)\b[\s,.]*/i,'').replace(/^(i['’]?m|i am|i was|i['’]?ve been|i have been|i have|i did|i do|i just|just|doing|i|saya nak|saya|aku nak|aku|nak)\s+/i,'').replace(/^like[\s,]+/i,'').replace(/^working[\s,]+(like[\s,]+)?(?=\p{L}+ing\b)/iu,'');return x.replace(/^[\s,.]+|[\s,.]+$/g,'')};
+  const tidy=x=>{x=x.trim();for(let i=0;i<4;i++)x=x.replace(/^[\s,.]*(so|okay|ok|all right|alright|hello|hi|hey|well|and|then|yeah|from|now|hello|right now)\b[\s,.]*/i,'').replace(/^(i['’]?m|i am|i was|i['’]?ve been|i have been|i have|i did|i do|i just|just|doing|i|saya nak|saya|aku nak|aku|nak)\s+/i,'').replace(/^like[\s,]+/i,'').replace(/^working[\s,]+(like[\s,]+)?(?=\p{L}+ing\b)/iu,'');return x.replace(/^[\s,.]+|[\s,.]+$/g,'')};
   s=s.replace(/[,\s]*\b(?:at |pukul |jam )?\d{1,2}(?:[:.]\d{2})?\s*[ap]\.?m\b\.?/gi,' ').replace(/\b(\p{L}{4,})\s+(?:i|saya)\s+(?:do |did |buat )?\1\b/giu,'$1').replace(new RegExp('\\b(?:and |so |it )*(?:start(?:ed|ing)? (?:at|from)|bermula|dari (?:jam|pukul)|pukul|jam|at|from) (?:pukul |jam )?(?:'+w1+'|'+w10+')\\b.*$','i'),'').trim();
   const parts=s.split(/[,.;!?]+\s|\b(?:and then|after that|then|because|but|which|so that|so|lepas tu|sebab|supaya)\b/i).map(tidy).filter(x=>x.length>2);
   const cap=x=>x?x[0].toUpperCase()+x.slice(1):'',few=(x,n)=>x.split(/\s+/).slice(0,n).join(' ').replace(/[\s,.]+(to|for|the|a|an|and|of|in|with|on|that|is|about|called|yang|dan|di|ke|untuk|dengan|tentang|this|my|i)$/i,'').replace(/[\s,.]+$/,'');
