@@ -1,0 +1,1 @@
+{"name": "Muhasabah", "short_name": "Muhasabah", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ebe4de", "theme_color": "#ebe4de", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
