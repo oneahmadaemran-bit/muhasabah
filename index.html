@@ -143,6 +143,13 @@ nav button:hover{color:var(--ink)}
 #mic{width:88px;height:88px;left:calc(50% + var(--rail)/2 - 44px);bottom:28px;cursor:pointer}#mic:hover{filter:brightness(1.05)}
 }
 #art{display:none}
+/* calm look: the chosen colour melts into the page */
+[data-look=calm] #v-today{position:relative;isolation:isolate}
+[data-look=calm] #v-today:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:min(100%,760px);--g:var(--a-d,#ffc93f);background:radial-gradient(120% 62% at 82% 0,color-mix(in srgb,var(--g) 38%,#fff) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--g) 66%,var(--bg)) 0,color-mix(in srgb,var(--g) 34%,var(--bg)) 42%,var(--bg) 100%)}
+[data-look=calm] #sun{background:#fff;box-shadow:0 0 0 13px rgba(255,255,255,.28),0 0 0 28px rgba(255,255,255,.14)}[data-look=calm] .night #sun{background:none;box-shadow:inset -15px -7px 0 2px #fff}
+[data-look=calm] #since{color:var(--ink)}[data-look=calm] #v-today .card{background:color-mix(in srgb,var(--card) 88%,transparent)}
+@media(prefers-color-scheme:dark){[data-look=calm] #v-today:before{background:radial-gradient(120% 62% at 82% 0,color-mix(in srgb,var(--g) 46%,var(--bg)) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--g) 40%,var(--bg)) 0,color-mix(in srgb,var(--g) 16%,var(--bg)) 46%,var(--bg) 100%)}}
+@media(min-width:900px){[data-look=calm] #v-today:before{left:calc(-1*var(--rail))}[data-look=calm] nav{background:none}}
 /* ---------- bold look: paper, ink, one red ---------- */
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 [data-look=bold]{--deep:#171514;--block:var(--accent);--askc:var(--onac);--bg:var(--p-l,#ebe4de);--card:var(--bg);--ink:#171514;--soft:#5a524d;--line:#bdb3ab;--fill:#ddd4cc;--accent:var(--a-l,#d9211e);--onac:var(--o-l,#fff);--bad:#a81d1b;--red:#c02523;color-scheme:light}
@@ -438,7 +445,10 @@ function range(t,now){
   if(f){const len=spoken(t),g=START.exec(t);
     for(const o of[0,-DAY,DAY])for(const b of hOpt(+f[1],isAp(f[3]))){const e=d+o+(b*60+ +(f[2]||0))*MIN;if(len)offer(e-len*MIN,e);else if(!g&&e<=now+MIN&&e>=d){const l=lastBefore(e);if(l&&e-l<=180*MIN)offer(l,e)}}
     if(best)return best}
-  const q=START.exec(t);if(!q||!(q[2]||q[3]||/^(start|beg|mula|bermula)/i.test(q[0])||/pukul|jam/i.test(q[0])))return null;
+  let q=START.exec(t);const good=q&&(q[2]||q[3]);
+  // a clock time standing alone, such as "exercise 15 minutes, 9 a.m." or "at nine for 15 minutes"
+  if(!good){const c=/\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap]\.?m\b\.?|pagi|petang|malam)/i.exec(t)||/\b(?:at|pukul|jam) (\d{1,2})(?:[:.](\d{2}))?()(?=[\s,]*(?:for|about|selama|$|\.))/i.exec(t);if(c){q=c;q[0]='pukul '+c[0]}}
+  if(!q||!(q[2]||q[3]||/^(start|beg|mula|bermula)/i.test(q[0])||/pukul|jam/i.test(q[0])))return null;
   const len=spoken(t);let s0=0;
   for(const o of[0,-DAY])for(const a of hOpt(+q[1],isAp(q[3]))){const s=d+o+(a*60+ +(q[2]||0))*MIN;if(s<=now+5*MIN&&s>s0&&(o===0||s>now-8*60*MIN))s0=s}
   if(!s0)return null;const far=!len&&now-s0>240*MIN;offer(s0,len?s0+len*MIN:far?s0+cfg.interval*MIN:Math.max(now,s0+MIN));if(best&&far)best.guess=true;return best;
@@ -447,7 +457,7 @@ const NW=Object.keys(NUM).join('|');
 // "started work at 9 a.m." keeps only "work"
 const bare=x=>' '+x.replace(/^(start|beg|mula|bermula|finish|end|done|habis|siap|tamat|until|till|sampai|hingga)\p{L}*\s*/iu,'').replace(/\b(from|at|by|around|about|since|pukul|jam|dari|daripada|pada|sejak)?\s*\d.*$/i,'').replace(/\b(from|at|by|around|since|pukul|jam|dari|daripada|pada|sejak)\s*$/i,'')+' ';
 const TAIL=/[\s,]+(?:(?:so|and|it|start(?:ed|ing|s)?|finish(?:ed)?|begin|began|bermula|mula|habis|sampai|hingga|until|till|from|at|dari|daripada|pukul|jam|setengah|suku|a\.?m\.?|p\.?m\.?|this|morning|evening|afternoon|night|pagi|petang|malam)\b\.?[\s,]*)+$/i;
-function summarise(t,act){const x=sumUp(t,act).replace(TAIL,'');return x.length>1?x:act&&!/^(Other|General work)$/.test(act)?act:x}
+function summarise(t,act){const x=sumUp(t,act).replace(TAIL,'').replace(/\s+(?:at|to|from|pukul|jam|hingga|sampai)\s+\d{1,2}(?:[:.]\d{2})?$/i,'');return x.length>1?x:act&&!/^(Other|General work)$/.test(act)?act:x}
 function sumUp(t,act){
   t=t.replace(/\b(uh+|um+|er+|hmm+)\b[\s,.]*/gi,'');
   let s=' '+t.replace(/\s+/g,' ')+' ';
@@ -458,7 +468,7 @@ function sumUp(t,act){
      .replace(/\b(right now|currently|just now|at the moment|tadi|sekarang)\b/gi,' ')
      .replace(/\b(\p{L}+)(\s+\1\b)+/giu,'$1').replace(/\b(\p{L}{4,}?)(e?)(ing|ed)?[\s,]+\1(e|es|ing|ed|s)?\b/giu,(m,a,b,c)=>a+b+(c||'')).replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
   const tidy=x=>{x=x.trim();for(let i=0;i<4;i++)x=x.replace(/^[\s,.]*(so|okay|ok|alright|well|and|then|yeah|from|now|hello|right now)\b[\s,.]*/i,'').replace(/^(i['’]?m|i am|i was|i['’]?ve been|i have been|i have|i did|i do|i just|just|doing|i|saya nak|saya|aku nak|aku|nak)\s+/i,'').replace(/^like[\s,]+/i,'').replace(/^working[\s,]+(like[\s,]+)?(?=\p{L}+ing\b)/iu,'');return x.replace(/^[\s,.]+|[\s,.]+$/g,'')};
-  s=s.replace(/\b(\p{L}{4,})\s+(?:i|saya)\s+(?:do |did |buat )?\1\b/giu,'$1').replace(new RegExp('\\b(?:and |so |it )*(?:start(?:ed|ing)? (?:at|from)|bermula|dari (?:jam|pukul)|pukul|jam|at|from) (?:pukul |jam )?(?:'+w1+'|'+w10+')\\b.*$','i'),'').trim();
+  s=s.replace(/[,\s]*\b(?:at |pukul |jam )?\d{1,2}(?:[:.]\d{2})?\s*[ap]\.?m\b\.?/gi,' ').replace(/\b(\p{L}{4,})\s+(?:i|saya)\s+(?:do |did |buat )?\1\b/giu,'$1').replace(new RegExp('\\b(?:and |so |it )*(?:start(?:ed|ing)? (?:at|from)|bermula|dari (?:jam|pukul)|pukul|jam|at|from) (?:pukul |jam )?(?:'+w1+'|'+w10+')\\b.*$','i'),'').trim();
   const parts=s.split(/[,.;!?]+\s|\b(?:and then|after that|then|because|but|which|so that|so|lepas tu|sebab|supaya)\b/i).map(tidy).filter(x=>x.length>2);
   const cap=x=>x?x[0].toUpperCase()+x.slice(1):'',few=(x,n)=>x.split(/\s+/).slice(0,n).join(' ').replace(/[\s,.]+(to|for|the|a|an|and|of|in|with|on|that|is|about|called|yang|dan|di|ke|untuk|dengan|tentang|this|my|i)$/i,'').replace(/[\s,.]+$/,'');
   const R0=act!=='General work'&&RULES.find(r=>r.act===act);
