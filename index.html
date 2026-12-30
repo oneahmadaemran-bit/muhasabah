@@ -61,7 +61,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;st
 #d-hear{max-width:none;height:100dvh;max-height:none;border-radius:0;background:var(--bg);color:var(--ink);margin:0}
 .hear{min-height:100%;max-width:560px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
 .ask{font-size:19px;font-weight:700}.said{flex:1;width:100%;margin:22px 0;font-size:29px;line-height:1.3;font-weight:700;overflow:auto;overflow-wrap:anywhere}
-.hear .link{margin-bottom:70px;padding:10px 18px}.hint{margin-top:42px;font-weight:600}
+#h-lang{justify-content:center}#h-lang{flex-wrap:nowrap;gap:6px}#h-lang button{font-size:15px;min-height:44px;padding:8px 11px;white-space:nowrap;background:rgba(0,0,0,.14);color:inherit}#h-lang button[aria-pressed=true]{background:#fff!important;color:#17181a!important}.hear .link{margin-bottom:70px;padding:10px 18px}.hint{margin-top:42px;font-weight:600}
 .orb{--v:0;position:relative;width:116px;height:116px;flex:none;border:0;border-radius:50%;background:none;padding:0;color:#fff}
 .orb i{position:absolute;inset:0;border-radius:50%;background:#fff;opacity:.6;transform:scale(calc(1.06 + var(--v)*.28))}
 .orb i:nth-child(1){background:#fff;opacity:.28;transform:scale(calc(1.3 + var(--v)*1.05))}.orb i:nth-child(2){background:#fff;opacity:.42;transform:scale(calc(1.18 + var(--v)*.62))}
@@ -179,6 +179,7 @@ nav button:hover{color:var(--ink)}
 @media(min-width:900px){[data-look=bold] .slab .in{max-width:640px;padding:20px 20px 0}[data-look=bold] #art{background:var(--bg)}
 [data-look=bold] nav button[aria-current=page]:before{background:var(--accent);border-radius:0}[data-look=bold] #goals{gap:0 32px}[data-look=bold] #mic{box-shadow:0 0 0 6px var(--bg)}
 [data-look=bold] #v-today{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);max-width:1140px;margin:0 auto}[data-look=bold] #v-today[hidden]{display:none}[data-look=bold] #v-today .wrap{display:block;width:100%;padding-top:14px}}
+@media(max-height:700px){.ask{font-size:44px!important}.said{font-size:22px!important;margin:12px 0}.hear .link{margin-bottom:44px!important}.hear{padding-top:24px!important}.hint{margin-top:44px!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -213,7 +214,7 @@ nav button:hover{color:var(--ink)}
     <div><label for="s-name">Your name (shown on reports)</label><input id="s-name" maxlength="60" autocomplete="name"></div>
     <div class="two">
       <div><label for="s-int">Check in every</label><select id="s-int"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></div>
-      <div><label for="s-lang">I speak</label><select id="s-lang"><option value="en-US">English</option><option value="ms-MY">Bahasa Melayu</option><option value="id-ID">Bahasa Indonesia</option></select></div>
+      <div><label for="s-lang">I speak</label><select id="s-lang"><option value="en-SG">English (Malaysia, Singapore)</option><option value="en-US">English (US)</option><option value="ms-MY">Bahasa Melayu</option><option value="id-ID">Bahasa Indonesia</option></select></div>
     </div>
   </div>
   <h2>More of, less of</h2>
@@ -266,9 +267,10 @@ nav button:hover{color:var(--ink)}
 <dialog id="d-hear" aria-label="Listening"><div class="hear"><img id="h-fig" alt="" hidden>
   <p class="ask">I'm listening</p>
   <p class="said" id="h-text" aria-live="polite"></p>
+  <div class="chips" id="h-lang" role="group" aria-label="Language I am speaking"></div>
   <button class="link" id="h-type">Type it instead</button>
   <button class="orb" id="h-stop" aria-label="Done talking"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg></span></button>
-  <p class="hint" id="h-hint">Tap when you are done</p>
+  <p class="hint" id="h-hint">Take your time. Tap when you are done</p>
 </div></dialog>
 
 <dialog id="d-edit" aria-labelledby="e-title"><div class="in">
@@ -322,10 +324,10 @@ Meeting | work | meet, discuss, mesyuarat, coach, bincang
 Admin | work | admin, report, spreadsheet, data, paperwork, print, office, laporan
 General work | work | work, working for the company, kerja
 Own project | own | side hustle, side income, freelance, build app, my app
-Study | study | study, read, learn, book, course, kitab, baca, belajar, research, podcast
+Study | study | study, read, learn, book, course, kitab, buku, baca, membaca, belajar, mengaji, research, podcast
 Prayer | personal | pray, prayer, solat, sembahyang, quran, zikir, dhikr, masjid, mosque, subuh, zohor, asar, maghrib, isyak
 Meals | personal | eat, ate, lunch, dinner, breakfast, cook, makan, masak
-Exercise | personal | gym, exercise, workout, jog, run, walk, senaman
+Exercise | personal | gym, exercise, workout, jog, run, walk, senaman, bersenam, berjalan, berlari
 Travel | personal | drive, driving, commute, travel, traffic, memandu
 Home and family | personal | clean, laundry, family, grocery, chore, shower, kemas, mandi, keluarga
 Rest | rest | rest, resting, nap, sleep, slept, relax, break, chill, rehat, tidur, lepak
@@ -360,6 +362,10 @@ async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}c
 /* ---------- understanding the words (rules, no AI) ---------- */
 function parseRules(t){return t.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&CATS[p[1].toLowerCase()]).map(p=>({act:p[0],cat:p[1].toLowerCase(),kw:p.slice(2).join(' ').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)}))}
 let RULES=parseRules(cfg.rules);
+if((cfg.rv||1)<2){                     // bring new listening words to people who already had the app
+  for(const n of parseRules(RULES0)){const o=RULES.find(x=>x.act===n.act);if(o)o.kw=[...new Set([...o.kw,...n.kw])]}
+  cfg.rules=RULES.map(x=>`${x.act} | ${x.cat} | ${x.kw.join(', ')}`).join('\n');cfg.rv=2;saveCfg();
+}
 function kwRe(k){
   const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),l=k.slice(-1);
   let f=e+'(?:'+(/[a-z]/.test(l)?l+'?':'')+'(?:s|es|ed|ing))?';
@@ -379,7 +385,8 @@ function classify(text){
 }
 const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,satu:1,dua:2,tiga:3,lima:5,sepuluh:10};
 function spoken(t){
-  t=t.toLowerCase();const n='(\\d+(?:\\.\\d+)?|'+Object.keys(NUM).join('|')+')',v=x=>NUM[x]||parseFloat(x);
+  t=t.toLowerCase().replace(/\b(\d+|one|a) (minute|hour) to (?=\d|one\b|a\b)/g,' ');   // a title such as "1 minute to 1 million"
+const n='(\\d+(?:\\.\\d+)?|'+Object.keys(NUM).join('|')+')',v=x=>NUM[x]||parseFloat(x);
   let m;
   if(m=new RegExp('\\b'+n+'\\s*(?:hours?|hrs?|jam)\\b(?:\\s*(?:and\\s+)?(?:(a half|setengah)|'+n+'\\s*(?:minutes?|mins?|minit)))?').exec(t))return Math.round(v(m[1])*60+(m[2]?30:m[3]?v(m[3]):0));
   if(/\b(an|one) hour and a half\b/.test(t))return 90;
@@ -389,25 +396,38 @@ function spoken(t){
   return 0;
 }
 const RANGE=/(from |pukul |dari )?\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap]\.?m\b\.?|pagi|petang|malam)?\s*(?:to|until|till|-|–|hingga|sampai)\s*(?:pukul )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*([ap]\.?m\b\.?|pagi|petang|malam)?(?!\s*(?:min|hour|hr|jam|page|book|video|post|people|student|muka|buku|time))/i;
-function range(t,now){            // "9:30 to 11 a.m." becomes real times today
-  const m=RANGE.exec(t);if(!m||!(m[1]||m[3]||m[4]||m[6]||m[7]))return null;
-  const ap=x=>!x?'':/^(p\.?m|petang|malam)/i.test(x)?'p':'a',opt=(h,a)=>h>23?[]:h>12||h===0?[h]:a==='a'?[h%12]:a==='p'?[h%12+12]:[h%12,h%12+12],d=day0(now);let best=null;
-  for(const h1 of opt(+m[2],ap(m[4])))for(const h2 of opt(+m[5],ap(m[7]))){
-    const s=d+(h1*60+ +(m[3]||0))*MIN;let e=d+(h2*60+ +(m[6]||0))*MIN;
-    if(e<=s||e-s>12*60*MIN||s>=now-MIN)continue;
-    const cut=e>now;if(cut)e=now;
-    if(!best||(best.cut&&!cut)||(best.cut===cut&&e>best.e))best={s,e,cut}}
-  return best;
+const isAp=x=>!x?'':/^(p\.?m|petang|malam)/i.test(x)?'p':'a',hOpt=(h,a)=>h>23?[]:h>12||h===0?[h]:a==='a'?[h%12]:a==='p'?[h%12+12]:[h%12,h%12+12];
+const START=/\b(?:(?:start(?:ing|ed)?|begin(?:ning)?|began|bermula|mula)(?: from| at| dari)?|since|from|sejak|dari)\s+(?:pukul )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*([ap]\.?m\b\.?|pagi|petang|malam)?/i;
+const STOP=/\b(?:finish(?:ed|ing)?|end(?:ed|s|ing)?|until|till|done|habis|siap|tamat|sampai|hingga)\s+(?:at |by |around |about |pada |dalam )?(?:pukul )?(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*([ap]\.?m\b\.?|pagi|petang|malam)?(?!\s*(?:min|hour|hr|jam|page|book|video|post|muka|buku))/i;
+function range(t,now){
+  t=t.replace(/\b(uh+|um+|er+|hmm+)\b[\s,.]*/gi,'');            // "9:30 to 11 a.m." or "1 hour, starting from 11 p.m." becomes real times
+  const m=RANGE.exec(t),d=day0(now);let best=null;
+  const offer=(s,e)=>{if(e<=s||e-s>12*60*MIN||s>now+5*MIN||s<now-20*60*MIN||(s<d&&s<now-8*60*MIN))return;
+    const later=e>now+MIN;if(!best||(best.later&&!later)||(best.later===later&&(later?e<best.e:e>best.e)))best={s,e,later}};
+  if(m&&(m[1]||m[3]||m[4]||m[6]||m[7])){
+    for(const o of[0,-DAY])for(const a of hOpt(+m[2],isAp(m[4])))for(const b of hOpt(+m[5],isAp(m[7]))){
+      const s=d+o+(a*60+ +(m[3]||0))*MIN;let e=d+o+(b*60+ +(m[6]||0))*MIN;if(e<=s)e+=DAY;offer(s,e)}
+    if(best)return best}
+  const f=STOP.exec(t);
+  if(f){const len=spoken(t),g=START.exec(t);
+    for(const o of[0,-DAY,DAY])for(const b of hOpt(+f[1],isAp(f[3]))){const e=d+o+(b*60+ +(f[2]||0))*MIN;if(len)offer(e-len*MIN,e);else if(!g&&e<=now+MIN&&e>now-12*60*MIN){const l=lastBefore(e);if(l&&e-l<=180*MIN)offer(l,e)}}
+    if(best)return best}
+  const q=START.exec(t);if(!q||!(q[2]||q[3]||/^(start|beg|mula|bermula)/i.test(q[0])||/pukul/i.test(q[0])))return null;
+  const len=spoken(t);let s0=0;
+  for(const o of[0,-DAY])for(const a of hOpt(+q[1],isAp(q[3]))){const s=d+o+(a*60+ +(q[2]||0))*MIN;if(s<=now+5*MIN&&s>s0&&s>now-12*60*MIN)s0=s}
+  if(!s0)return null;offer(s0,len?s0+len*MIN:Math.max(now,s0+MIN));return best;
 }
 const NW=Object.keys(NUM).join('|');
 function summarise(t,act){
+  t=t.replace(/\b(uh+|um+|er+|hmm+)\b[\s,.]*/gi,'');
   let s=' '+t.replace(/\s+/g,' ')+' ';
-  s=s.replace(RANGE,m=>range(m,day0(Date.now())+DAY-1)?' ':m)
-     .replace(new RegExp('[,\\s]*\\b(it )?(took( me)?|for|about|around|selama)?\\s*(about |around )?(the )?(past |last )?(half an hour|half hour|setengah jam|sejam|an hour( and a half)?|(\\d+(\\.\\d+)?|'+NW+')\\s*-?(hours?|hrs?|jam|minutes?|mins?|minit)( and (a half|(\\d+|'+NW+') (minutes?|mins?)))?)\\b','gi'),' ')
+  s=s.replace(new RegExp('\\b(start(ing|ed)?|bermula|mula)\\s+(?=(from |pukul |dari )?\\d)','gi'),' ').replace(RANGE,m=>range(m,day0(Date.now())+DAY-1)?' ':m)
+     .replace(STOP,' ').replace(START,(x,h,mi,ap)=>mi||ap||/^(start|beg|mula|bermula)/i.test(x)?' ':x)
+     .replace(new RegExp('[,\\s]*\\b(it )?(took( me)?|for|about|around|selama)?\\s*(about |around )?(the )?(past |last )?(half an hour|half hour|setengah jam|sejam|an hour( and a half)?|(\\d+(\\.\\d+)?|'+NW+')\\s*-?(hours?|hrs?|jam|minutes?|mins?|minit)( and (a half|(\\d+|'+NW+') (minutes?|mins?)))?)\\b(?!\\s+to\\b)','gi'),' ')
      .replace(/\b(um+|uh+|er+|hmm+|lah|kan|you know|i mean|basically|actually|literally|like,)(?=[\s,.])/gi,' ')
      .replace(/\b(right now|currently|just now|at the moment|tadi|sekarang)\b/gi,' ')
-     .replace(/\b(\p{L}+)(\s+\1\b)+/giu,'$1').replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
-  const tidy=x=>{x=x.trim();for(let i=0;i<4;i++)x=x.replace(/^[\s,.]*(so|okay|ok|alright|well|and|then|yeah|from)\b[\s,.]*/i,'').replace(/^(i['’]?m|i am|i was|i['’]?ve been|i have been|i have|i did|i just|just|i|saya|aku)\s+/i,'').replace(/^like[\s,]+/i,'').replace(/^working[\s,]+(like[\s,]+)?(?=\p{L}+ing\b)/iu,'');return x.replace(/^[\s,.]+|[\s,.]+$/g,'')};
+     .replace(/\b(\p{L}+)(\s+\1\b)+/giu,'$1').replace(/\b(\p{L}{4,}?)(e?)(ing|ed)?[\s,]+\1(e|es|ing|ed|s)?\b/giu,(m,a,b,c)=>a+b+(c||'')).replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
+  const tidy=x=>{x=x.trim();for(let i=0;i<4;i++)x=x.replace(/^[\s,.]*(so|okay|ok|alright|well|and|then|yeah|from|now|hello|right now)\b[\s,.]*/i,'').replace(/^(i['’]?m|i am|i was|i['’]?ve been|i have been|i have|i did|i do|i just|just|doing|i|saya|aku)\s+/i,'').replace(/^like[\s,]+/i,'').replace(/^working[\s,]+(like[\s,]+)?(?=\p{L}+ing\b)/iu,'');return x.replace(/^[\s,.]+|[\s,.]+$/g,'')};
   const parts=s.split(/[,.;!?]+\s|\b(?:and then|after that|then|because|but|which|so that|so|lepas tu|sebab|supaya)\b/i).map(tidy).filter(x=>x.length>2);
   const rule=RULES.find(r=>r.act===act),hit=rule&&parts.find(p=>rule.kw.some(k=>kwRe(k).test(p)));
   s=hit||parts.find(p=>p.includes(' '))||parts[0]||'';
@@ -416,7 +436,11 @@ function summarise(t,act){
 }
 
 /* ---------- goals ---------- */
-const gHit=(g,text,act)=>g.kw.some(k=>kwRe(k).test(text+' . '+act));
+const SYN={read:'baca membaca',book:'buku kitab',exercise:'senaman bersenam workout gym',workout:'exercise senaman bersenam gym',pray:'solat sembahyang',solat:'pray prayer sembahyang',write:'tulis menulis',study:'belajar',quran:'mengaji',sleep:'tidur',walk:'berjalan jalan',run:'berlari lari jog',baca:'read membaca',buku:'book',belajar:'study',senaman:'exercise workout gym bersenam'};
+const root=w=>w.length>4&&/s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w,PLAIN=/^(books?|buku|daily|every|day|more|setiap|hari|time|a|the|my)$/;
+const wordHit=(w,t)=>[w,root(w),...(SYN[root(w)]||'').split(' ')].some(x=>x&&kwRe(x).test(t));
+// "Read books" is ticked by "reading a book", "I read 10 pages" and "saya baca buku"
+const gHit=(g,text,act)=>{const t=text+' . '+act;return g.kw.some(k=>{if(kwRe(k).test(t))return true;const w=k.split(/\s+/).filter(x=>x.length>1),must=w.filter(x=>!PLAIN.test(x));return(must.length?must:w).every(x=>wordHit(x,t))})};
 const isHours=g=>/^(hours?|hrs?|jam)$/i.test(g.unit||'');
 function gAmt(g,text){           // "read 10 pages" gives 10 when the unit is pages
   if(!g.unit||isHours(g))return 0;const u=g.unit.toLowerCase().replace(/s$/,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -480,24 +504,45 @@ $('g-del').onclick=()=>{if(confirm('Delete this goal? Your records stay.')){cfg.
 
 /* ---------- voice ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null;
+let rec=null,stopMic=null;
+/* phones end voice typing at the first pause, so start again until the person taps done, or is quiet for a while */
+const known=t=>{let n=0;for(const x of RULES)for(const k of x.kw)if(kwRe(k).test(t))n++;for(const g of cfg.goals)if(gHit(g,t,''))n+=2;return n+(range(t,Date.now())||spoken(t)?1:0)};
+const pickAlt=x=>{let b=x[0].transcript,n=x.length>1?known(b):0;for(let i=1;i<x.length;i++){const k=known(x[i].transcript);if(k>n){n=k;b=x[i].transcript}}return b};
+let relang=null;
 function listen(show,done){
-  if(rec){rec.stop();return}
+  if(stopMic){stopMic();return}
   if(!SR){done('');toast('This browser has no voice typing. Tap the box and use the microphone on your keyboard.');return}
-  const r=rec=new SR();let text='',err='';
-  r.onspeechstart=()=>{talking=true;bump(.7)};r.onspeechend=()=>talking=false;
-  r.lang=cfg.lang;r.interimResults=true;r.continuous=false;
-  r.onstart=()=>show('Listening. Speak now.',true);
-  r.onresult=e=>{let t='';for(const x of e.results){const p=x[0].transcript.trim();
-      // Android can repeat the whole sentence in each result
-      t=!t||p.toLowerCase().startsWith(t.toLowerCase())?p:t+' '+p}if(t!==text)bump(1);text=t;show(t,true)};
-  r.onerror=e=>err=e.error;
-  r.onend=()=>{rec=null;talking=false;show('',false);
-    if(text)return done(text);
-    if(err==='aborted')return;
+  let kept='',now='',err='',over=false,quiet=Date.now()+4000,fails=0;
+  const all=()=>(kept+' '+now).trim();
+  const finish=()=>{over=true;stopMic=null;rec=null;talking=false;const text=all();show('',false);
+    if(err==='aborted')return;if(text)return done(text);
     toast({'not-allowed':'The microphone is blocked. Allow it for this site in your browser settings.','service-not-allowed':'Voice typing is blocked on this phone. Type it instead.','network':'Voice needs internet. Type it instead.','language-not-supported':'This phone cannot hear that language. Change it in Settings.'}[err]||'I did not hear anything. Tap and speak again.')};
-  try{r.start()}catch{rec=null;toast('The microphone could not start. Try again.')}
+  const go=()=>{
+    if(over)return;const r=rec=new SR();err='';let started=false;
+    r.lang=cfg.lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=4;
+    r.onstart=()=>{started=true;show(all()||'Listening. Speak now.',true)};
+    r.onspeechstart=()=>{talking=true;quiet=Date.now();bump(.7)};r.onspeechend=()=>talking=false;
+    r.onresult=e=>{let t='';for(const x of e.results){const p=(x.isFinal?pickAlt(x):x[0].transcript).trim();
+      // Android can repeat the whole sentence in each result
+      t=!t||p.toLowerCase().startsWith(t.slice(0,-1).toLowerCase())?p:t+' '+p}if(t!==now)bump(1);now=t;quiet=Date.now();show(all(),true)};
+    r.onerror=e=>err=e.error;
+    r.onend=()=>{if(over)return;talking=false;kept=all();now='';if(!started)fails++;
+      if(err==='language-not-supported'&&cfg.lang==='en-SG'){cfg.lang='en-US';saveCfg();drawLang();fails=0;return setTimeout(go,150)}
+      const fatal=err&&err!=='no-speech';
+      if(fatal||fails>2||Date.now()-quiet>9000)return finish();
+      setTimeout(go,150)};
+    try{r.start()}catch{fails++;fails>2?finish():setTimeout(go,300)}
+  };
+  stopMic=cancel=>{if(over)return;const r=rec;if(cancel===true){err='aborted';finish();try{r&&r.abort()}catch{}return}
+    // give the last words a moment to arrive
+    over=true;let shut=false;const end=()=>{if(shut)return;shut=true;over=false;finish()};
+    if(r){r.onend=end;try{r.stop()}catch{}setTimeout(end,900)}else end()};
+  relang=()=>{kept=now='';quiet=Date.now()+4000;const r=rec;if(r){r.onend=()=>setTimeout(go,150);try{r.abort()}catch{}setTimeout(()=>{if(rec===r&&!over)go()},700)}show('Listening. Speak now.',true)};
+  go();
 }
+const LANGS=[['en-SG','English MY'],['en-US','English US'],['ms-MY','Melayu']];
+function drawLang(){$('h-lang').innerHTML=LANGS.map(([k,n])=>`<button data-l="${k}" aria-pressed="${cfg.lang===k}">${n}</button>`).join('')}
+$('h-lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===cfg.lang)return;cfg.lang=b.dataset.l;saveCfg();drawLang();$('h-text').textContent='';if(relang&&stopMic)relang()};
 /* the circle swells each time the phone hears a word */
 let talking=false,aim=0,lv=0;
 const bump=n=>{aim=Math.max(aim,n)},buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
@@ -512,29 +557,33 @@ function hear(done){
   let first=true;
   listen((t,on)=>{
     if(!on){$('d-hear').close();return}
-    if(first){first=false;aim=lv=0;{const f=cfg.fig==='own'?pic?.d||'prayer.webp':cfg.fig==='building'?'':cfg.fig==='warrior'?'warrior.webp':'prayer.webp';$('h-fig').hidden=cfg.look!=='bold'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
+    if(first){first=false;drawLang();$('h-text').textContent='';aim=lv=0;{const f=cfg.fig==='own'?pic?.d||'prayer.webp':cfg.fig==='building'?'':cfg.fig==='warrior'?'warrior.webp':'prayer.webp';$('h-fig').hidden=cfg.look!=='bold'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
     $('h-text').textContent=t;$('h-text').scrollTop=1e6},
   t=>{if(t)buzz([25,60,25]);done(t)});
 }
-$('h-stop').onclick=()=>{if(rec)rec.stop();else $('d-hear').close()};
-$('d-hear').oncancel=()=>{if(rec)rec.abort()};
-$('h-type').onclick=()=>{if(rec)rec.abort();$('d-hear').close();$('d-edit').open?$('e-raw').focus():openNew('',Date.now())};
+$('h-stop').onclick=()=>{if(stopMic)stopMic();else $('d-hear').close()};
+$('d-hear').oncancel=()=>{if(stopMic)stopMic(true)};
+$('h-type').onclick=()=>{if(stopMic)stopMic(true);$('d-hear').close();$('d-edit').open?$('e-raw').focus():openNew('',Date.now())};
 $('mic').onclick=()=>{const at=Date.now();hear(t=>openNew(t,at))};
 $('type').onclick=()=>openNew('',Date.now());
 
 /* ---------- check-in editor ---------- */
 let ed=null;
 function lastBefore(t,skip){return live().filter(r=>r.id!==skip&&r.s<t).reduce((m,r)=>Math.max(m,end(r)),0)}
-function openNew(text,at,gap){
-  if(!gap){const w=range(text,at);if(w){const last=lastBefore(w.e),room=last?Math.floor((w.e-last)/MIN):1440;
-      ed={id:null,e:w.e,room,def:Math.round((w.e-w.s)/MIN),touched:{},gap:false,capped:!!last,fixed:true};return showNew(text)}}
-  const last=gap?gap.s:lastBefore(at),room=last?Math.max(1,Math.round((at-last)/MIN)):Math.round((at-day0(at))/MIN)||1;
-  const near=gap||(last>=day0(at)&&room<=180);
-  ed={id:null,e:at,room,def:near?room:Math.min(cfg.interval,room),touched:{},gap:!!gap,capped:!!last};
-  showNew(text);
+/* works out start and end. Something happening right now may end later than now. */
+function timing(t,at){
+  const on=live().find(r=>r.s<=at&&end(r)>at+MIN),said=range(t,at),W=said||(on?{s:at,e:at+(spoken(t)||cfg.interval)*MIN}:null);
+  if(W){
+    const trim=on&&W.s>on.s?on.id:null,last=lastBefore(W.e,trim);
+    if(W.e>at+MIN){const s0=Math.max(W.s,last);if(s0<W.e)return{fwd:true,s0,e:W.e,def:Math.round((W.e-s0)/MIN),room:720,trim,fixed:true,capped:false}}
+    return{fwd:false,e:W.e,room:last?Math.floor((W.e-last)/MIN):1440,def:Math.round((W.e-W.s)/MIN),trim,fixed:true,capped:!!last}}
+  const last=lastBefore(at),room=last?Math.max(1,Math.round((at-last)/MIN)):Math.round((at-day0(at))/MIN)||1;
+  return{fwd:false,e:at,room,def:last>=day0(at)&&room<=180?room:Math.min(cfg.interval,room),trim:null,fixed:false,capped:!!last};
 }
-function showNew(text){
-  $('e-raw').value=text;$('e-title').textContent=text?'Check this':'What did you do?';fillEd(null);
+function openNew(text,at,gap){
+  if(gap){const room=Math.max(1,Math.round((at-gap.s)/MIN));ed={id:null,e:at,room,def:room,touched:{},gap:true,capped:true}}
+  else ed={id:null,at,touched:{},gap:false,...timing(text,at)};
+  $('e-raw').value=text;$('e-title').textContent=text?'Check this':'What did you do?';fillEd();
   $('d-edit').showModal();if(!text)$('e-raw').focus();else aiSort(text);
 }
 function openOld(id){
@@ -546,8 +595,7 @@ function openOld(id){
 }
 function fillEd(){
   const t=$('e-raw').value.trim();
-  const w=!ed.id&&!ed.gap&&!ed.touched.end&&range(t,Date.now());
-  if(w){const last=lastBefore(w.e);Object.assign(ed,{e:w.e,room:last?Math.floor((w.e-last)/MIN):1440,def:Math.round((w.e-w.s)/MIN),capped:!!last,fixed:true})}
+  if(!ed.id&&!ed.gap&&!ed.touched.end&&!ed.touched.min)Object.assign(ed,timing(t,ed.at));
   const c=classify(t);
   if(!ed.touched.sum)$('e-sum').value=summarise(t,c.act);
   if(!ed.touched.act)ed.act=c.act;
@@ -557,9 +605,9 @@ function fillEd(){
   drawEd();
 }
 function drawEd(){
-  const m=+$('e-min').value||0;
+  const m=+$('e-min').value||0;if(ed.fwd)ed.e=ed.s0+m*MIN;
   $('e-time').textContent=clock(ed.e-m*MIN)+' to '+clock(ed.e);
-  $('e-note').textContent=ed.capped&&m>=ed.room?(ed.gap?'This fills the whole gap.':'This covers all the time since the record before it.'):'';
+  $('e-note').textContent=ed.fwd&&ed.e>Date.now()+MIN?`Still going, so it counts until ${clock(ed.e)}. If you stop earlier, just check in again.`:ed.capped&&m>=ed.room?(ed.gap?'This fills the whole gap.':'This covers all the time since the record before it.'):'';
   $('e-cat').innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="${ed.cat===k}"><i class="dot c-${k}"></i>${v}</button>`).join('');
   const acts=[...new Set([...RULES.map(r=>r.act),'Other',ed.act])];
   $('e-act').innerHTML=acts.map(a=>`<option${a===ed.act?' selected':''}>${esc(a)}</option>`).join('')+'<option value="+new">Add a new activity</option>';
@@ -572,7 +620,9 @@ $('e-dn').onclick=()=>step(-5);$('e-up').onclick=()=>step(5);
 $('e-min').oninput=()=>{ed.touched.min=1;drawEd()};
 $('e-sum').oninput=()=>ed.touched.sum=1;
 $('e-raw').oninput=fillEd;
-$('e-end').onchange=()=>{if(!$('e-end').value)return drawEd();const[h,m]=$('e-end').value.split(':');const e=day0(ed.e)+(h*60+ +m)*MIN;if(e>Date.now()+MIN){drawEd();return toast('That time has not come yet.')}
+$('e-end').onchange=()=>{if(!$('e-end').value)return drawEd();const[h,m]=$('e-end').value.split(':'),near=[-1,0,1].map(o=>addDays(day0(ed.e),o)+(h*60+ +m)*MIN).sort((a,b)=>Math.abs(a-ed.e)-Math.abs(b-ed.e));
+  if(ed.fwd){const e=near.find(x=>x>ed.s0);$('e-min').value=Math.max(1,Math.min(720,Math.round((e-ed.s0)/MIN)));ed.touched.min=ed.touched.end=1;return drawEd()}
+  const e=near[0]>Date.now()+MIN?day0(ed.e)+(h*60+ +m)*MIN:near[0];if(e>Date.now()+MIN){drawEd();return toast('That time has not come yet.')}
   ed.e=e;const last=lastBefore(e,ed.id);ed.room=last?Math.floor((e-last)/MIN):1440;ed.capped=!!last;ed.gap=false;ed.touched.end=1;if(!ed.touched.min)$('e-min').value=Math.max(1,Math.min(ed.def,ed.room));drawEd()};
 $('e-goals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.g;ed.touched.g=1;if(k in ed.g)delete ed.g[k];else ed.g[k]=gAmt(cfg.goals.find(g=>g.id===k),$('e-raw').value);drawEd()};
 $('e-goals').oninput=e=>{if(e.target.dataset.a){ed.touched.g=1;ed.g[e.target.dataset.a]=Math.max(0,+e.target.value||0)}};
@@ -584,7 +634,7 @@ $('e-act').onchange=()=>{let a=$('e-act').value;
   ed.act=a;ed.touched.act=1;const r=RULES.find(x=>x.act===a);if(r&&!ed.touched.cat)ed.cat=r.cat;if(!ed.touched.g)ed.g=autoGoals($('e-raw').value,a);drawEd()};
 $('e-more').onclick=()=>hear(t=>{if(!t)return $('e-raw').focus();$('e-raw').value=($('e-raw').value.trim()+' '+t).trim();fillEd()});
 $('e-x').onclick=()=>$('d-edit').close();
-$('d-edit').onclose=()=>{if(rec)rec.abort()};
+$('d-edit').onclose=()=>{if(stopMic)stopMic(true)};
 $('e-ok').onclick=()=>{
   const m=Math.round(+$('e-min').value),raw=$('e-raw').value.trim(),bad=x=>{$('e-err').textContent=x;$('e-err').hidden=false;$('e-err').scrollIntoView({block:'nearest'})};
   if(!raw&&!$('e-sum').value.trim())return bad('Say or type what you did.');
@@ -592,7 +642,9 @@ $('e-ok').onclick=()=>{
   if(ed.room<1)return bad('You already have a record at that time. Change the finish time.');
   if(m>ed.room)return bad(`Only ${dur(ed.room)} fits before the last record. Use ${ed.room} minutes or less.`);
   if(!ed.cat)return bad('Pick a type, such as Work or Rest.');
-  const r={id:ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),s:Math.round(ed.e-m*MIN),min:m,cat:ed.cat,act:ed.act,sum:$('e-sum').value.trim()||summarise(raw,ed.act),raw,g:ed.g,u:Date.now(),syn:false};
+  const r={id:ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),s:Math.round(ed.fwd?ed.s0:ed.e-m*MIN),min:m,cat:ed.cat,act:ed.act,sum:$('e-sum').value.trim()||summarise(raw,ed.act),raw,g:ed.g,u:Date.now(),syn:false};
+  // starting something new ends what was still going
+  const o=ed.trim&&rows.find(x=>x.id===ed.trim);if(o&&end(o)>r.s)Object.assign(o,{min:Math.max(1,Math.round((r.s-o.s)/MIN)),u:Date.now(),syn:false});
   rows=rows.filter(x=>x.id!==r.id).concat(r);
   if(!saveRows())return;
   const tick=cfg.goals.filter(g=>g.id in ed.g).map(g=>g.name).join(', ');
