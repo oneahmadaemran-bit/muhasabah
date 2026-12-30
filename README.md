@@ -17,4 +17,4 @@ Open the app, then Settings, "How to connect my own Sheet". `Code.gs` is the scr
 
 ## Pictures
 
-`prayer.webp` is cut from an old painting signed F. Zonaro. `reader.webp` is original to this app.
+`prayer.webp` is cut from an old painting signed F. Zonaro. `hooded.webp` is cut from "Man Wearing a Burnous, Algeria" by Eugène Girardet, 1885, listed as public domain on Wikimedia Commons.

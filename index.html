@@ -43,7 +43,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .key{display:flex;flex-wrap:wrap;gap:7px 18px;font-size:15px}.key b{font-weight:700}
 .dot{display:none}
 .log{list-style:none;margin:0;padding:0}
-.log button{display:grid;grid-template-columns:48px 6px 1fr auto;gap:0 12px;width:100%;text-align:left;background:none;border:0;padding:13px 0;align-items:start}
+.log .at{line-height:1.45;font-size:14px;white-space:nowrap}.log button{display:grid;grid-template-columns:62px 6px 1fr auto;gap:0 10px;width:100%;text-align:left;background:none;border:0;padding:13px 0;align-items:start}
 .log li+li button{border-top:1px solid var(--line)}
 .log .tick{align-self:stretch;min-height:38px;border-radius:3px}
 .log li.gap .tick{background:none;border-left:3px dotted var(--soft);border-radius:0;margin-left:1px}
@@ -226,7 +226,7 @@ nav button:hover{color:var(--ink)}
   <div class="set"><div><span class="lab">Colour</span><div class="sw" id="s-col"></div></div>
     <div><label for="s-look">Look</label><select id="s-look"><option value="bold">Bold</option><option value="calm">Calm</option></select></div>
     <div><label for="s-tone">Light or dark</label><select id="s-tone"><option value="">Same as my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
-    <div id="s-figw"><label for="s-fig">Picture on the front page</label><select id="s-fig"><option value="man">Man in prayer</option><option value="reader">Hooded reader</option><option value="own">My own picture</option></select>
+    <div id="s-figw"><label for="s-fig">Picture on the front page</label><select id="s-fig"><option value="man">Man in prayer</option><option value="reader">Hooded man</option><option value="own">My own picture</option></select>
       <div id="s-own" style="margin-top:12px" hidden><img id="s-prev" alt="My picture in one colour" hidden><input type="file" id="s-file" accept="image/*" hidden><div class="row"><button class="btn" id="s-pick">Choose a picture</button></div>
       <label class="check"><input type="checkbox" id="s-cut" checked>Remove a plain background</label><p class="small soft">The app makes it one colour. A person against a plain wall, or a cut-out PNG, works best. The picture stays on this device.</p></div></div></div>
   <h2>About me</h2>
@@ -650,7 +650,7 @@ function hear(done){
   let first=true;
   listen((t,on)=>{
     if(!on){$('d-hear').close();return}
-    if(first){first=false;drawLang();$('h-text').textContent='';aim=lv=0;{const f=cfg.fig==='own'?pic?.d||'prayer.webp':cfg.fig==='reader'?'reader.webp':'prayer.webp';$('h-fig').hidden=cfg.look!=='bold'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
+    if(first){first=false;drawLang();$('h-text').textContent='';aim=lv=0;{const f=cfg.fig==='own'?pic?.d||'prayer.webp':cfg.fig==='reader'?'hooded.webp':'prayer.webp';$('h-fig').hidden=cfg.look!=='bold'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
     $('h-text').textContent=t;$('h-text').scrollTop=1e6},
   t=>{if(t)buzz([25,60,25]);done(t)});
 }
@@ -798,9 +798,9 @@ function drawArt(min){
   const now=Date.now(),word=dlab(now,{weekday:'long'}).toUpperCase(),h=new Date(now).getHours();
   // the day's name always fills the full width, so measure it first
   const cx=document.createElement('canvas').getContext('2d');cx.font='900 100px Archivo';try{cx.fontStretch='extra-condensed'}catch{}
-  const fs=Math.min(150,37600/cx.measureText(word).width*(cx.fontStretch==='extra-condensed'?1:1.5)),base=34+fs*.70,Y=base+16,own=cfg.fig==='own'&&pic,man=own||cfg.fig!=='reader',H=Y+(man?376:318);
+  const fs=Math.min(150,37600/cx.measureText(word).width*(cx.fontStretch==='extra-condensed'?1:1.5)),base=34+fs*.70,Y=base+16,own=cfg.fig==='own'&&pic,man=own||cfg.fig!=='reader',H=Y+376;
   const ask=[h<5||h>=19?'HOW WAS':'HOW IS','YOUR','DAY?'];
-  const up=Math.min(1,min/960),FY=H-398,img=c=>own?`<image href="${pic.d}" ${pic.cut?`x="0" y="${H-414}" width="346" height="414" preserveAspectRatio="${'xMinYMax meet'}"`:`x="12" y="${Y}" width="352" height="${H-Y}" preserveAspectRatio="xMidYMid slice"`} class="${c}"`:man?`<image href="prayer.webp" x="0" y="${H-414}" width="233" height="414" class="${c}"`:`<image href="reader.webp" x="32" y="${H-346}" width="346" height="346" class="${c}"`;
+  const up=Math.min(1,min/960),FY=H-398,img=c=>own?`<image href="${pic.d}" ${pic.cut?`x="0" y="${H-414}" width="346" height="414" preserveAspectRatio="${'xMinYMax meet'}"`:`x="12" y="${Y}" width="352" height="${H-Y}" preserveAspectRatio="xMidYMid slice"`} class="${c}"`:man?`<image href="prayer.webp" x="0" y="${H-414}" width="233" height="414" class="${c}"`:`<image href="hooded.webp" x="0" y="${H-411}" width="346" height="411" class="${c}"`;
   // one hue only: the same tone curve from black to bright, and the day adds the light
   const tone=(id,k,c)=>`<filter id="${id}" color-interpolation-filters="sRGB"><feComponentTransfer>${['R','G','B'].map((n,q)=>`<feFunc${n} type="table" tableValues="${[0,.015,.09,.3,.62,.9,1].map(v=>(k*Math.pow(v,c[q])).toFixed(3)).join(' ')}"/>`).join('')}</feComponentTransfer></filter>`;
   const GREY=[1,1.03,1.07],GOLD=[.72,1.12,3.4];
@@ -811,7 +811,7 @@ function drawArt(min){
   <g mask="url(#fade)"><rect x="12" y="${Y}" width="352" height="${H-Y}" style="fill:var(--block)"/><pattern id="gr" width="190" height="190" patternUnits="userSpaceOnUse"><image href="grain.png" width="190" height="190"/></pattern><rect class="gb" x="12" y="${Y}" width="352" height="${H-Y}" fill="url(#gr)"/>
   <g transform="translate(350 ${Y+6}) rotate(90)"><text font-family="Archivo" font-weight="900" font-size="43" style="font-stretch:62%" fill="var(--ink)">MUHASABAH</text></g>
   ${figure}</g>
-  <g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="33" style="font-stretch:66%${own?';paint-order:stroke;stroke:#171514;stroke-width:9px;stroke-linejoin:miter':''}">${ask.map((l,i)=>`<text x="${man?236:24}" y="${Y+(man?250:38)+i*29}">${l}</text>`).join('')}</g></svg>`;
+  <g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="33" style="font-stretch:66%${own?';paint-order:stroke;stroke:#171514;stroke-width:9px;stroke-linejoin:miter':''}">${ask.map((l,i)=>`<text x="${man?236:22}" y="${Y+(man?250:258)+i*29}">${l}</text>`).join('')}</g></svg>`;
   $('cap').textContent=min?`${dur(min)} recorded. The more you share, the more light there is.`:'Quiet so far. Tell me what you did.';
   const w=$('word').getBBox?.().width;if(w>1){const k=376/w;$('word').setAttribute('transform',`translate(${200-200*k} 0) scale(${k} 1)`)}
 }
@@ -830,9 +830,9 @@ function drawSw(){const now=cfg.color||(cfg.look==='bold'?'red':'yellow');$('s-c
 $('s-col').onclick=e=>{const b=e.target.closest('button');if(b){cfg.color=b.dataset.c;saveCfg();setLook();drawSw()}};
 function legend(list){return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<span><i class="dot c-${k}"></i>${CATS[k]} <b class="num">${dur(total(list,k))}</b></span>`).join('')}
 function logHTML(list){
-  const items=[...list.map(r=>({t:r.s,r})),...gapsOf(list).map(g=>({t:g.s,g}))].sort((a,b)=>b.t-a.t);
-  return items.map(({r,g})=>r?`<li><button data-id="${esc(r.id)}"><span class="num small soft">${hm(r.s)}</span><i class="tick c-${esc(r.cat)}"></i><span><strong>${esc(r.sum)}</strong><span class="small soft">${r.act==='Other'||r.act.toLowerCase()===(CATS[r.cat]||'').toLowerCase()?CATS[r.cat]||esc(r.act):(CATS[r.cat]||'')+', '+esc(r.act)}</span></span><b class="num">${dur(r.min)}</b></button></li>`
-   :`<li class="gap"><button data-gs="${g.s}" data-ge="${g.e}"><span class="num small soft">${hm(g.s)}</span><i class="tick"></i><span><strong>A quiet gap</strong><span class="small soft">Tap if you want to fill it in</span></span><b class="num soft">${dur((g.e-g.s)/MIN)}</b></button></li>`).join('');
+  const items=[...list.map(r=>({t:r.s,r})),...gapsOf(list).map(g=>({t:g.s,g}))].sort((a,b)=>a.t-b.t||(a.r?0:1)-(b.r?0:1));
+  return items.map(({r,g})=>r?`<li><button data-id="${esc(r.id)}"><span class="num small soft at">${clock(r.s)}<br>${r.live?'now':clock(end(r))}</span><i class="tick c-${esc(r.cat)}"></i><span><strong>${esc(r.sum)}</strong><span class="small soft">${r.act==='Other'||r.act.toLowerCase()===(CATS[r.cat]||'').toLowerCase()?CATS[r.cat]||esc(r.act):(CATS[r.cat]||'')+', '+esc(r.act)}</span></span><b class="num">${dur(r.min)}</b></button></li>`
+   :`<li class="gap"><button data-gs="${g.s}" data-ge="${g.e}"><span class="num small soft at">${clock(g.s)}<br>${clock(g.e)}</span><i class="tick"></i><span><strong>A quiet gap</strong><span class="small soft">Tap to remember</span></span><b class="num soft">${dur((g.e-g.s)/MIN)}</b></button></li>`).join('');
 }
 function drawNow(){tickLive();const r=running(),b=$('nowbox');b.hidden=!r;if(r)b.innerHTML=`<b>${esc(r.sum)}</b><span class="num">${dur(r.min)} so far</span><button class="btn" id="n-fin">Finish</button>`}
 $('nowbox').onclick=e=>{if(e.target.id!=='n-fin')return;tickLive();const r=running();if(!r)return;delete r.live;r.u=Date.now();r.syn=false;saveRows();draw();toast(`Done. ${dur(r.min)} of ${r.act==='Other'?CATS[r.cat].toLowerCase():r.act.toLowerCase()}.`);sync()};
