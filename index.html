@@ -154,6 +154,7 @@ nav button:hover{color:var(--ink)}
 .next{list-style:none;margin:10px 0 0;padding:0}.next button,.steps button{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 0;min-height:46px}.next small{display:block;font-size:13px;color:var(--soft)}.next em{font-style:normal;font-weight:700}[data-look=calm] .next{max-width:320px;margin-inline:auto}
 .steps{list-style:none;margin:8px 0 0;padding:0}.steps .box,.next .box{flex:none;margin-top:2px}.steps .done span{color:var(--soft);text-decoration:line-through}.gl{display:flex;justify-content:space-between;margin-top:6px!important}
 .gmini{list-style:none;margin:0;padding:0}.gmini button{display:grid;grid-template-columns:1fr 104px 34px;gap:12px;align-items:center;width:100%;min-height:50px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font-weight:600}.gmini .pips{margin:0;height:12px;align-items:stretch}.gmini .pips i{height:12px}.gmini button{padding:0}.gmini b{text-align:right;font-size:14px}
+.vt{display:block}#v-tabs{margin:0 0 14px}#goals .vg{height:auto;margin:18px 0 0;padding:16px 0 0;background:none;border-radius:0;box-shadow:none}[data-look=calm] #goals .vg{border-top:1px solid var(--line)}.vr .fix{font-weight:700}.vt textarea{margin-top:6px}.vk{white-space:nowrap}.vk.risk,.vk.over{color:var(--bad)}.vr{padding:12px 0}.vr+.vr{border-top:1px solid var(--line)}.gl{gap:12px;align-items:baseline}.gl .link{min-height:0;padding:4px 0}#g-tab{margin:14px 0;grid-template-columns:1fr 1fr}
 .times{list-style:none;margin:14px 0 0;padding:0}.times li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
 [data-look=calm] #v-today:before{content:"";position:absolute;z-index:-2;left:0;right:0;top:0;height:min(100%,760px);--g:var(--a-d,#ffc93f);background:radial-gradient(120% 62% at 82% 0,color-mix(in srgb,var(--g) 38%,#fff) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--g) 66%,var(--bg)) 0,color-mix(in srgb,var(--g) 34%,var(--bg)) 42%,var(--bg) 100%)}
 [data-look=calm] #sun{background:#fff;box-shadow:0 0 0 13px rgba(255,255,255,.28),0 0 0 28px rgba(255,255,255,.14)}[data-look=calm] .night #sun{background:none;box-shadow:inset -15px -7px 0 2px #fff}
@@ -222,7 +223,7 @@ nav button:hover{color:var(--ink)}
   </div>
 </main>
 
-<main id="v-goals" class="wrap" hidden><div class="head"><h1>Goals</h1></div><div id="goals"></div></main>
+<main id="v-goals" class="wrap" hidden><div class="head"><h1>Goals</h1></div><div class="seg" id="g-tab" role="group" aria-label="Goals"><button data-t="day" aria-pressed="true">Every day</button><button data-t="vis" aria-pressed="false">My vision</button></div><div id="goals"></div></main>
 
 <main id="v-review" class="wrap" hidden>
   <div class="head"><button id="prev" aria-label="Earlier">&#8249;</button><h1 id="wk"></h1><button id="next" aria-label="Later">&#8250;</button></div>
@@ -344,6 +345,19 @@ nav button:hover{color:var(--ink)}
   <button class="link" id="g-del" style="color:var(--bad)">Delete this goal</button>
 </div></dialog>
 
+<dialog id="d-vis" aria-labelledby="v-title"><div class="in">
+  <h2 id="v-title">Set a goal</h2>
+  <div><span class="lab">For the next</span><div class="chips" id="v-span"><button data-n="90">90 days</button><button data-n="120">120 days</button><button data-n="365">1 year</button></div></div>
+  <div><label for="v-name">What do you want to reach?</label><input id="v-name" maxlength="80" placeholder="Launch my first product"></div>
+  <div><span class="lab">What kind of goal is it?</span><div class="chips" id="v-cat"></div></div>
+  <div><label for="v-h">Hours a week you will give it</label><input id="v-h" type="number" inputmode="decimal" min="0.5" max="80" step="0.5" placeholder="5"><p class="small soft" id="v-sum" style="margin-top:6px"></p></div>
+  <div><label for="v-kw">Words that count towards it</label><input id="v-kw" maxlength="200" placeholder="product, sales, website" autocapitalize="off"><p class="small soft" style="margin-top:6px">When you say one of these in a check-in, that time is added to this goal.</p></div>
+  <label class="check"><input type="checkbox" id="v-all"><span id="v-alll">Count all my time of this kind</span></label>
+  <div><span class="lab">A number to reach (optional)</span><div class="two"><input id="v-t" type="number" inputmode="decimal" min="0" placeholder="7000" aria-label="Target number"><input id="v-u" maxlength="20" placeholder="RM" autocapitalize="off" aria-label="What the number counts"></div></div>
+  <p id="v-err" role="alert" style="color:var(--bad);font-weight:700" hidden></p>
+  <div class="row"><button class="btn" id="v-x">Cancel</button><button class="btn main" id="v-ok">Save goal</button></div>
+  <button class="link" id="v-del" style="color:var(--bad)">Delete this goal</button>
+</div></dialog>
 <dialog id="d-rep" aria-labelledby="r-title"><div class="in">
   <div><h2 id="r-title">Share a summary</h2><p class="soft small" style="margin-top:6px">You choose what others see. Nothing leaves this phone until you tap Send.</p></div>
   <div class="chips" id="r-range"><button data-r="day">Today</button><button data-r="period">This week</button></div>
@@ -353,7 +367,7 @@ nav button:hover{color:var(--ink)}
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="ms.js?v=4"></script>
+<script src="ms.js?v=5"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), MIN=60000, DAY=864e5;
@@ -385,7 +399,7 @@ const OWNHINT=/\b(side hustle|side income|personal brand(ing)?|my own (business|
 const K='muhasabah.';
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{toast('This phone could not save. Free some space, then try again.');return false}};
-let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],ticks:{},big:[],vision:'',notes:{},look:'bold',color:'',tone:'',ui:'en',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
+let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],ticks:{},big:[],vision:'',vis:[],visT:{},notes:{},look:'bold',color:'',tone:'',ui:'en',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
 if(!['man','reader','own'].includes(cfg.fig))cfg.fig='man';
 let rows=get('rows',[]);           // {id,s,min,cat,act,sum,raw,u,syn,del}
 const saveCfg=()=>put('cfg',cfg), saveRows=()=>put('rows',rows);
@@ -613,14 +627,76 @@ const fromRoad=()=>cfg.goals.filter(g=>/^gr/.test(g.id)&&g.rid);
 async function fromFile(f){try{const d=JSON.parse(await f.text());if(d&&d.app==='muhasabah'){if(!confirm('Replace what is on this phone with this backup?'))return;
     const keep={ai:cfg.ai,url:cfg.url,key:cfg.key,linked:cfg.linked};put('cfg',{...d.cfg,...keep});put('rows',Array.isArray(d.rows)?d.rows:[]);return location.reload()}toast('This is not a Muhasabah backup.')}catch(e){toast(e instanceof SyntaxError?'This file could not be read. Choose the .json backup.':e.message)}}
 function pace(){const a=live();if(!a.length)return null;const w=dayspan(a[0].s);return w.n<7?{n:w.n}:{n:w.n,c:Object.keys(CATS).map(k=>[k,total(a.filter(r=>r.s>=w.s),k)/w.n]).filter(x=>x[1])}}
-function drawGoals(){goalsHTML();cards($('goals'))}
-function goalsHTML(){
-  const w=week0(Date.now()),P=pace();
+/* vision goals: like a savings goal, but what is put in is time */
+const amt=(x,g,bare)=>/^(rm|myr|\$)$/i.test(g.unit)?esc(g.unit)+n1(x).replace(/\B(?=(\d{3})+$)/g,','):n1(x)+(bare?'':' '+esc(g.unit));
+let gspan=0,gtab='day',vid=null,vspan=90,vcat='own';
+const SPANS=[[90,'90 days'],[120,'120 days'],[365,'1 year']];
+const vHit=(g,r)=>r.v?!!r.v[g.id]:g.all&&r.cat===g.cat||g.kw.length>0&&gHit(g,r.raw+' '+r.sum,r.act);
+const hrs=m=>m>=600?dur(Math.round(m/60)*60):dur(m);   // long totals read better without minutes
+const vEnd=g=>addDays(g.start,g.span);
+const vRows=(g,a,b)=>{const x=Math.max(a,g.start),y=Math.min(b,vEnd(g));return live().filter(r=>r.s>=x&&r.s<y&&vHit(g,r))};
+function vState(g){
+  const now=Date.now(),t0=day0(now),fin=vEnd(g),need=g.h*60*g.span/7,have=total(vRows(g,0,Infinity)),days=Math.max(1,Math.round((t0-g.start)/DAY)+1),left=Math.max(0,Math.round((fin-t0)/DAY));
+  const win=Math.min(days,28),pace=total(vRows(g,addDays(t0,1-win),now+1))/win*7,want=left?Math.max(0,need-have)/left*7:0,proj=have+pace/7*left,L=[];let k='';
+  if(have>=need)k='done',L.push('You gave this goal all the time you planned.');
+  else if(!left)k='over',L.push(`The time is up. You gave ${hrs(have)} of ${hrs(need)}.`);
+  else if(days<7)k='new',L.push(have?`Good start. After ${7-days} more day${days===6?'':'s'}, you see if your pace is enough.`:'No time on this yet. Even 20 minutes today is a start.');
+  else if(!have){k='risk';L.push(`No time on this in ${days} days. Even 20 minutes today is a start.`)}
+  else{const q=proj/need;k=q>=.98?'on':q>=.7?'near':'risk';
+    if(k==='on')L.push(`At this pace you reach it by ${nice(fin)}. Keep going.`);
+    else{L.push(`At this pace you give ${hrs(proj)} of ${hrs(need)} by ${nice(fin)}. You give ${dur(pace)} a week now, and need ${dur(want)}.`);
+      const more=Math.round((want-pace)/7);if(want>40*60)L.push('That is more than a full work week. Choose a longer time or fewer hours.');
+      else{// where the time could come from, never from sleep, prayer or family
+        const from=live().filter(r=>r.s>=addDays(t0,-13)&&r.act==='Phone and shows'&&!vHit(g,r)),ph=total(from)/Math.min(14,Math.max(7,days))*7;
+        const ov=Object.keys(cfg.targets).filter(c=>c!==g.cat&&cfg.targets[c]?.dir==='max'&&cfg.targets[c].h).map(c=>[c,total(live().filter(r=>r.cat===c&&r.s>=addDays(t0,-6)))-cfg.targets[c].h*60]).filter(x=>x[1]>30).sort((a,b)=>b[1]-a[1])[0];
+        L.push(`To change it: add ${dur(Math.max(5,Math.ceil(more/5)*5))} a day.`);
+        if(ph>=60)L.push(`Phone and shows took ${dur(ph)} a week. Some of that could go here.`);
+        else if(ov)L.push(`${CATS[ov[0]]} is ${dur(ov[1])} over what you set. Some of that could go here.`);
+        else if(pace>0){const f=addDays(t0,Math.ceil((need-have)/pace*7));if(f-fin<400*DAY)L.push(`Or keep this pace and finish around ${nice(f)}.`)}}}}
+  // plenty of time in, little to show for it: the way of working is the question, not the hours
+  if(g.target){const f=(g.now||0)/g.target,q=have/need;if(f>=1)k='done',L.length=0,L.push(`You reached ${amt(g.now,g,1)} of ${amt(g.target,g)}. Alhamdulillah.`);
+    else if(q>=.3&&f<q/2){if(k==='done'||k==='on')k='near';L.push(`You gave ${Math.round(Math.min(1,q)*100)}% of the time but reached ${Math.round(f*100)}% of the number. Try a different way, not only more hours.`)}}
+  return{k,L,have,need,left,pace,want,days}}
+const VK={done:'Done',over:'Time is up',new:'Just started',on:'On track',near:'Needs a little more',risk:'At risk'};
+const vBar=(a,b)=>`<div class="track" style="margin-top:10px" aria-hidden="true">${a?`<i style="width:${Math.min(100,a/b*100)}%"></i>`:''}</div>`;
+function visionHTML(){
+  const old=cfg.vision||cfg.big.length,any=cfg.vis.length;
+  if(!gspan)gspan=(SPANS.find(([n])=>cfg.vis.some(g=>g.span===n))||SPANS.find(([n])=>cfg.visT[n])||SPANS[0])[0];
+  return `<div class="chips" id="v-tabs">${SPANS.map(([n,l])=>{const k=cfg.vis.filter(g=>g.span===n).length;return `<button data-vs="${n}" aria-pressed="${n===gspan}"><span>${l}</span>${k?` <b class="num">${k}</b>`:''}</button>`}).join('')}</div>`+SPANS.filter(([n])=>n===gspan).map(([n,l])=>{const G=cfg.vis.filter(g=>g.span===n),t=cfg.visT[n]||'';
+    return `<h2>${n===365?'This year':'Next '+l}</h2><label class="vt"><span class="soft small">${n===365?'What is your vision for this year?':`What is your vision for the next ${l}?`}</span><textarea data-vt="${n}" rows="${t.length>90?4:2}" maxlength="1500" placeholder="I want to be…">${esc(t)}</textarea></label>`
+    +G.map(g=>{const v=vState(g);return `<section class="goal vg"><div class="l"><h3>${esc(g.name)}</h3><button class="link" data-v="${g.id}" aria-label="Edit ${esc(g.name)}">Edit</button></div>
+     <p class="small soft gl"><span>${CATS[g.cat]||''}</span><span>${v.left} days left</span></p>${vBar(v.have,v.need)}<p class="small gl"><span class="num">${hrs(v.have)} of ${hrs(v.need)}</span><b class="vk ${v.k}">${VK[v.k]}</b></p>
+     ${g.target?`${vBar(g.now||0,g.target)}<p class="small gl"><span class="num">${amt(g.now||0,g,1)} of ${amt(g.target,g)}</span><button class="link" data-vn="${g.id}">Update</button></p>`:''}</section>`}).join('')}).join('')
+   +(any?'<p class="soft small" style="margin-top:14px">Open Review to see if each goal is on track, and what to change.</p>':'')
+   +`<div class="row" style="margin-top:14px"><button class="btn main" id="v-add">Set a goal</button></div>`
+   +(old?bigHTML():'')}
+/* the same goals inside Review, for the week, month or year on screen */
+function visReview(){
+  const a=wk,b=move(mode,wk,1),G=cfg.vis.filter(g=>g.start<b&&vEnd(g)>a);if(!G.length)return'';const cur=isCur();
+  const O={risk:0,near:1,over:2,new:3,on:4,done:5},X=G.map(g=>[g,vState(g)]).sort((x,y)=>O[x[1].k]-O[y[1].k]);
+  return `<h2>My vision</h2>`+X.map(([g,v])=>{const x=Math.max(a,g.start),y=Math.min(b,vEnd(g)),plan=g.h*60*Math.round((y-x)/DAY)/7,got=total(vRows(g,a,b));
+    return `<div class="vr"><div class="gl"><b>${esc(g.name)}</b>${cur?`<b class="vk ${v.k}">${VK[v.k]}</b>`:''}</div>${vBar(got,plan)}<p class="small soft gl"><span class="num">${hrs(got)} of ${hrs(plan)} this ${mode}</span><span class="num">${Math.round(Math.min(1,v.have/v.need)*100)}% in all</span></p>${cur?[v.L.slice(0,1),v.L.slice(1)].filter(a=>a.length).map((a,i)=>`<p class="${i?'fix':''}" style="margin-top:6px">${a.flatMap(x=>x.split(/(?<=\.)\s+/)).map(x=>`<span>${esc(x)}</span>`).join(' ')}</p>`).join(''):''}</div>`}).join('')}
+function openVis(g){vid=g?g.id:null;vspan=g?g.span:gspan||90;vcat=g?g.cat:'own';$('v-title').textContent=g?'Edit goal':'Set a goal';$('v-name').value=g?g.name:'';$('v-h').value=g?g.h:'';$('v-kw').value=g?g.kw.join(', '):'';$('v-all').checked=!!g?.all;$('v-t').value=g?.target||'';$('v-u').value=g?.unit||'';$('v-del').hidden=!g;$('v-err').hidden=true;drawVisF();$('d-vis').showModal()}
+function drawVisF(){$('v-span').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===vspan));$('v-cat').innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="${k===vcat}">${v}</button>`).join('');
+  const h=+$('v-h').value;$('v-sum').textContent=h>0?`${dur(Math.round(h*60/7))} a day, ${Math.round(h*vspan/7)} hours in all.`:'Be honest about your week. A small number you keep is better.'}
+$('v-span').onclick=e=>{const b=e.target.closest('button');if(b){vspan=+b.dataset.n;drawVisF()}};$('v-cat').onclick=e=>{const b=e.target.closest('button');if(b){vcat=b.dataset.c;drawVisF()}};$('v-h').oninput=drawVisF;$('v-x').onclick=()=>$('d-vis').close();
+$('v-ok').onclick=()=>{const bad=x=>{$('v-err').textContent=x;$('v-err').hidden=false},name=$('v-name').value.trim(),h=+$('v-h').value,target=+$('v-t').value||0,unit=$('v-u').value.trim(),kw=[...new Set($('v-kw').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean))],all=$('v-all').checked;
+  if(!name)return bad('Name the goal.');if(!(h>0&&h<=80))return bad('Put how many hours a week, from 0.5 to 80.');if(!kw.length&&!all)return bad('Add a word that counts, or tick to count all time of this kind.');if(target&&!unit)return bad('Say what you are counting, such as books or RM.');
+  const old=cfg.vis.find(g=>g.id===vid),g={id:vid||'v'+Date.now().toString(36),name,span:vspan,start:old?old.start:day0(Date.now()),cat:vcat,h,kw,all,target,unit:target?unit:'',now:old?.now||0};
+  if(old)cfg.vis[cfg.vis.indexOf(old)]=g;else cfg.vis.push(g);gspan=vspan;saveCfg();$('d-vis').close();draw();toast(old?'Goal saved.':'Goal set. Your time on it is counted from today.')};
+$('v-del').onclick=()=>{if(confirm('Delete this goal? Your records stay.')){cfg.vis=cfg.vis.filter(g=>g.id!==vid);saveCfg();$('d-vis').close();draw()}};
+$('g-tab').onclick=e=>{const b=e.target.closest('button');if(b){gtab=b.dataset.t;draw()}};
+function drawGoals(){$('g-tab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===gtab));if(gtab==='vis')$('goals').innerHTML=visionHTML();else goalsHTML();cards($('goals'))}
+function bigHTML(){
   const left=b=>{const n=b.date?Math.round((+new Date(b.date+'T00:00')-day0(Date.now()))/DAY):null;return n===null?'':n<0?'The date has passed':n===0?'Today':`${n} days left`};
   const big=cfg.big.map(b=>{const k=b.steps.filter(x=>x.done).length;return `<section class="goal big"><div class="l"><h3>${esc(b.title)}</h3><button class="link" data-bx="${b.id}">Remove</button></div>${b.why?`<p class="soft">${esc(b.why)}</p>`:''}<div class="track" style="margin-top:12px" aria-hidden="true">${k?`<i style="width:${k/b.steps.length*100}%"></i>`:''}</div><p class="small soft gl"><span>${k} of ${b.steps.length} steps</span><span>${left(b)}</span></p>
    <ul class="steps">${b.steps.map(x=>`<li class="${x.done?'done':''}"><button data-b="${b.id}" data-s="${x.id}" aria-pressed="${x.done}"><i class="box" aria-hidden="true">${x.done?'&#10003;':''}</i><span>${esc(x.text)}</span></button></li>`).join('')}</ul><button class="link" data-ba="${b.id}">Add a step</button></section>`}).join('');
+  return (cfg.vision?`<details class="solo"><summary>My vision</summary><textarea id="g-vis" rows="8" maxlength="3000" aria-label="My vision">${esc(cfg.vision)}</textarea></details>`:'')+big
+}
+function goalsHTML(){
+  const w=week0(Date.now()),P=pace();
   const many=cfg.goals.length>4,rows1=many?`<h2>Every day</h2><ul class="gmini">${cfg.goals.map(g=>{const c=gDays(g,w,addDays(w,7));return `<li><button data-g="${g.id}" aria-label="Edit ${esc(g.name)}"><span>${esc(g.name)}</span><span class="pips" aria-hidden="true">${[...Array(g.n)].map((_,i)=>`<i class="${i<c?'y':''}"></i>`).join('')}</span><b class="num">${c}/${g.n}</b></button></li>`}).join('')}</ul>`:'';
-  $('goals').innerHTML=(cfg.vision?`<details class="solo"><summary>My vision</summary><textarea id="g-vis" rows="8" maxlength="3000" aria-label="My vision">${esc(cfg.vision)}</textarea></details>`:'')+big+(many?rows1:cfg.goals.length?cfg.goals.map(g=>{const t=trajectory(g),c=gDays(g,w,addDays(w,7));return `<section class="goal"><div class="l"><h3>${esc(g.name)}</h3><button class="link" data-g="${g.id}" aria-label="Edit ${esc(g.name)}">Edit</button></div>
+  $('goals').innerHTML=(many?rows1:cfg.goals.length?cfg.goals.map(g=>{const t=trajectory(g),c=gDays(g,w,addDays(w,7));return `<section class="goal"><div class="l"><h3>${esc(g.name)}</h3><button class="link" data-g="${g.id}" aria-label="Edit ${esc(g.name)}">Edit</button></div>
    <div class="pips" aria-hidden="true">${[...Array(g.n)].map((_,i)=>`<i class="${i<c?'y':''}"></i>`).join('')}</div><span class="small soft">${c} of ${g.n} days this week</span>
    ${g.target?`<div class="track" style="margin-top:12px" aria-hidden="true"><i style="width:${Math.min(100,t.have/g.target*100)}%"></i></div><span class="small soft">${n1(t.have)} of ${g.target} ${esc(g.unit)}${g.by?' by '+nice(g.by+'T12:00'):''}</span>`:''}
    <p>${t.ok===null?'':`<b>${t.ok?'Going well.':'Not there yet.'}</b> `}${t.L.map(esc).join(' ')}</p></section>`}).join(''):'<div class="empty" style="margin-top:20px">Add what you want to do often, such as read, exercise or build your personal brand. When you mention it in a check-in, it is ticked off by itself.</div>')
@@ -629,10 +705,11 @@ function goalsHTML(){
    :`<p class="empty">${P?`${7-P.n} more day${P.n===6?'':'s'} of records`:'One week of records'}, then you can see where your time is heading in a month and a year.</p>`);
 }
 let gid=null;
-$('goals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(b.id==='g-add')openGoal(null);else if(D.g)openGoal(cfg.goals.find(g=>g.id===D.g));else if(D.s)stepTick(D.b,D.s);
+$('goals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(b.id==='g-add')openGoal(null);else if(b.id==='v-add')openVis(null);else if(D.vs){gspan=+D.vs;draw()}else if(D.v)openVis(cfg.vis.find(g=>g.id===D.v));else if(D.vn){const g=cfg.vis.find(x=>x.id===D.vn),t=prompt(`How many ${g.unit} so far?`,g.now||'');if(t!==null&&isFinite(+t.replace(/,/g,''))&&t.trim()){g.now=Math.max(0,+t.replace(/,/g,''));saveCfg();draw()}}
+  else if(D.g)openGoal(cfg.goals.find(g=>g.id===D.g));else if(D.s)stepTick(D.b,D.s);
   else if(D.ba){const t=(prompt('What is the next step?')||'').trim().slice(0,160);if(t){cfg.big.find(x=>x.id===D.ba).steps.push({id:'s'+Date.now().toString(36),text:t,done:false,doneOn:null});saveCfg();draw()}}
   else if(D.bx&&confirm('Remove this big goal and its steps from Muhasabah?')){cfg.big=cfg.big.filter(x=>x.id!==D.bx);saveCfg();draw()}};
-$('goals').addEventListener('change',e=>{if(e.target.id==='g-vis'){cfg.vision=e.target.value.trim();saveCfg()}});
+$('goals').addEventListener('change',e=>{if(e.target.dataset.vt){cfg.visT[e.target.dataset.vt]=e.target.value.trim();saveCfg();toast('Vision saved.')}if(e.target.id==='g-vis'){cfg.vision=e.target.value.trim();saveCfg()}});
 function openGoal(g){gid=g?g.id:null;$('g-title').textContent=g?'Edit goal':'Add a goal';$('g-name').value=g?g.name:'';$('g-n').value=g?g.n:7;$('g-kw').value=g?g.kw.join(', '):'';$('g-t').value=g&&g.target||'';$('g-u').value=g&&g.unit||'';$('g-by').value=g&&g.by||'';$('g-del').hidden=!g;$('g-err').hidden=true;$('d-goal').showModal()}
 $('g-x').onclick=()=>$('d-goal').close();
 $('g-ok').onclick=()=>{
@@ -1002,13 +1079,13 @@ function reviewHTML(){
   $('wk').textContent=pName();$('next').disabled=cur;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
   if(mode==='day'){$('review').innerHTML=dayHTML();return}
   const T=tips(list,wk),G=goalLines(),ul=a=>`<ul class="tips">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
-  if(!list.length){$('review').innerHTML=`<div class="empty" style="margin-top:24px">${cur?`No records this ${mode} yet. Check in on the Today page and it builds up here.`:`No records in this ${mode}.`}</div>`+(G.length&&cfg.goals.some(g=>gDays(g,wk,move(mode,wk,1)))?`<h2>Goals</h2>${ul(G)}`:'')+(T.length?`<h2>Worth noticing</h2>${ul(T)}`:'');return}
+  if(!list.length){$('review').innerHTML=`<div class="empty" style="margin-top:24px">${cur?`No records this ${mode} yet. Check in on the Today page and it builds up here.`:`No records in this ${mode}.`}</div>`+visReview()+(G.length&&cfg.goals.some(g=>gDays(g,wk,move(mode,wk,1)))?`<h2>Goals</h2>${ul(G)}`:'')+(T.length?`<h2>Worth noticing</h2>${ul(T)}`:'');return}
   const tg=mode==='week'?k=>(cfg.targets[k]?.h||0)*60:()=>0,max=Math.max(...Object.keys(CATS).map(k=>Math.max(total(list,k),tg(k))));
   const days=buckets(list),dm=Math.max(...days.map(d=>total(d.l)));
   if(pick===null||!days[pick]?.l.length)pick=days.reduce((n,d,i)=>d.l.length?i:n,0);
   const P=days[pick],Q=cfg.ask,opt=(a,v)=>a.map((x,i)=>`<option value="${i}"${i===v?' selected':''}>${esc(x)}</option>`).join('');
   $('review').innerHTML=`<h2>Where your time went</h2>`+Object.keys(CATS).filter(k=>total(list,k)||tg(k)).map(k=>{const t=tg(k);return `<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i class="c-${k}" style="width:${total(list,k)/max*100}%"></i>${t?`<u style="left:calc(${t/max*100}% - 3px)"></u>`:''}</div>${t?`<span class="small soft">${cfg.targets[k].dir==='min'?'At least':'At most'} ${dur(t)}</span>`:''}</div>`}).join('')
-  +(G.length?`<h2>Goals</h2>${ul(G)}`:'')+`<h2>Worth noticing</h2>${ul(T)}`
+  +visReview()+(G.length?`<h2>Goals</h2>${ul(G)}`:'')+`<h2>Worth noticing</h2>${ul(T)}`
   +`<h2>${{week:'Day by day',month:'Week by week',year:'Month by month'}[mode]}</h2><div class="days" style="--n:${days.length}">${days.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===pick}" aria-label="${d.t}, ${dur(total(d.l))}"><span class="num">${d.l.length?(mode==='year'?Math.round(total(d.l)/60)+'h':dur(total(d.l))):'&nbsp;'}</span><div class="col">${Object.keys(CATS).map(k=>total(d.l,k)?`<i class="c-${k}" style="height:${total(d.l,k)/dm*100}%"></i>`:'').join('')}</div><span class="d">${d.d}</span></button>`).join('')}</div>
   <p style="margin:14px 0 6px;font-weight:700">${P.t}</p><div class="key">${legend(P.l)}</div>`
   +`<details class="solo"><summary>How long things take</summary><table><tr><th>Activity</th><th>Times</th><th>Average</th><th>Total</th></tr>${acts(list).map(a=>`<tr><td>${esc(a.act)}</td><td class="num">${a.n}</td><td class="num">${dur(a.t/a.n)}</td><td class="num"><b>${dur(a.t)}</b></td></tr>`).join('')}</table>
@@ -1038,6 +1115,7 @@ function question(){
   for(const k in CATS)if(total(list,k))L.push(`- ${CATS[k]}${k==='work'?' (my job)':''}: ${dur(total(list,k))}`);
   L.push('','Top activities:');acts(list).slice(0,12).forEach(a=>L.push(`- ${a.act}: ${dur(a.t)} in ${a.n} times`));
   if(cfg.goals.length){L.push('','My goals:');cfg.goals.forEach(g=>L.push(`- ${g.name}${g.target?` (${g.target} ${g.unit}${g.by?' by '+g.by:''})`:''}: ${trajectory(g).L.join(' ')}`))}
+  if(cfg.vis.length){L.push('','My longer goals, measured in time I put in:');cfg.vis.forEach(g=>{const v=vState(g);L.push(`- ${g.name} (${CATS[g.cat]}, ${g.span} days, ends ${iso(vEnd(g))}): ${hrs(v.have)} of ${hrs(v.need)} so far.${g.target?` Result: ${n1(g.now||0)} of ${n1(g.target)} ${g.unit}.`:''} ${v.L.join(' ')}`)})}
   L.push('','What the app noticed:');tips(list,wk).forEach(t=>L.push('- '+t));
   if(P&&P.c)L.push('',`At my pace over the last ${P.n} days, one year is about: `+P.c.map(([k,m])=>`${CATS[k]} ${Math.round(m*365/60)}h`).join(', ')+'.');
   const n=(cfg.notes[mode+iso(wk)]||'').trim();if(n)L.push('','My note: '+n);
