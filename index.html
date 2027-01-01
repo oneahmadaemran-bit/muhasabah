@@ -367,7 +367,7 @@ nav button:hover{color:var(--ink)}
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="ms.js?v=5"></script>
+<script src="ms.js?v=6"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), MIN=60000, DAY=864e5;
@@ -1057,19 +1057,25 @@ function buckets(list){
   return o.map(x=>({...x,l:list.filter(r=>r.s>=x.a&&r.s<x.b)}));
 }
 function acts(list){const m={};for(const r of list){const a=m[r.act]=m[r.act]||{act:r.act,n:0,l:[]};a.n++;a.l.push(r)}return Object.values(m).map(a=>({...a,t:total(a.l)})).sort((a,b)=>b.t-a.t)}
-/* 20 weeks of days, one square each. Tap a square to see that day */
+/* what was done on each day since a date: every time a habit was done or ticked, and every goal step finished */
+const stepsOn=k=>cfg.big.flatMap(b=>b.steps.filter(x=>x.done&&x.doneOn===k));
+function doneBy(from){
+  const H={},n={},ids=new Set(cfg.goals.map(g=>g.id)),add=(d,id)=>{if(d>=from){const h=H[d]=H[d]||{};h[id]=(h[id]||0)+1}};
+  for(const r of live())for(const id in r.g||{})if(ids.has(id))add(day0(r.s),id);
+  for(const g of cfg.goals)for(const d of tickDays(g))if(!H[d]?.[g.id])add(d,g.id);   // a tick and a check-in for the same habit count once
+  for(const b of cfg.big)for(const x of b.steps)if(x.done&&x.doneOn)add(+new Date(x.doneOn+'T00:00'),x.id);
+  for(const d in H)n[d]=Object.values(H[d]).reduce((a,c)=>a+c,0);return n}
+/* 20 weeks of days, one square each. Brightest when as many things were done as there are habits. Tap a square to see that day */
 function squares(){
-  const t0=day0(Date.now()),first=addDays(week0(t0),-19*7),sum={};
-  for(const r of live())if(r.s>=first)(sum[day0(r.s)]=sum[day0(r.s)]||[]).push(r);
-  for(const d in sum)sum[d]=total(sum[d]);const tk={};for(const g of cfg.goals)for(const d of tickDays(g))tk[d]=(tk[d]||0)+1;
-  let o='',n=0;for(let i=0;i<140;i++){const d=addDays(first,i);if(d>t0)break;const m=sum[d]||0,q=tk[d]||0;if(m||q)n++;const l=Math.max(!m?0:m<60?1:m<180?2:m<360?3:4,!q?0:q<4?1:q<7?2:3);
-    o+=`<i class="q${l}${d===wk?' on':''}${d===t0?' now':''}" title="${dlab(d)}: ${m?dur(m):q?q+' ticked':'nothing recorded'}"></i>`}
-  return `<h2>Last 20 weeks</h2><div class="sq" id="sq" role="img" aria-label="${n} days recorded in the last 20 weeks">${o}</div><div class="sqk"><span>Less</span><i class="q0"></i><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><span>More</span></div>`;
+  const t0=day0(Date.now()),first=addDays(week0(t0),-19*7),did=doneBy(first),top=cfg.goals.length||4;
+  let o='',n=0;for(let i=0;i<140;i++){const d=addDays(first,i);if(d>t0)break;const q=did[d]||0;if(q)n++;const l=Math.min(4,Math.ceil(q/top*4));
+    o+=`<i class="q${l}${d===wk?' on':''}${d===t0?' now':''}" title="${dlab(d)}: ${q?q+' done':'nothing ticked'}"></i>`}
+  return `<h2>Last 20 weeks</h2><div class="sq" id="sq" role="img" aria-label="Habits or goals done on ${n} days in the last 20 weeks">${o}</div><div class="sqk"><span>Less</span><i class="q0"></i><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><span>More</span></div><p class="small soft" style="margin-top:8px">Brighter means more habits and goals done that day.</p>`;
 }
 const catRows=list=>{const mx=Math.max(...Object.keys(CATS).map(x=>total(list,x)));return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/mx*100}%"></i></div></div>`).join('')};
 function dayHTML(){
-  const list=pList(),done=cfg.goals.filter(g=>gDays(g,wk,addDays(wk,1)));
-  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${timesHTML(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:(done.length?`<p style="font-weight:700">\u2713 ${done.map(g=>esc(g.name)).join(', ')}</p><p class="soft small" style="margin-top:8px">Ticked without a time.</p>`:'<p class="soft">Nothing recorded on this day.</p>'));
+  const list=pList(),done=cfg.goals.filter(g=>gDays(g,wk,addDays(wk,1))).map(g=>g.name).concat(stepsOn(iso(wk)).map(x=>x.text));
+  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${timesHTML(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(esc).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:(done.length?`<p style="font-weight:700">\u2713 ${done.map(esc).join(', ')}</p><p class="soft small" style="margin-top:8px">Ticked without a time.</p>`:'<p class="soft">Nothing recorded on this day.</p>'));
 }
 const goalLines=()=>cfg.goals.map(g=>{const e=Math.min(move(mode,wk,1),day0(Date.now())+DAY),a=Math.max(wk,day0(Math.min(g.since,...gRows(g,0,Infinity).map(r=>r.s),...tickDays(g)))),n=Math.round((e-a)/DAY);if(n<1)return'';const c=gDays(g,a,e);return `${g.name}: done on ${c} of ${n} day${n>1?'s':''}, goal ${g.n} a week.`}).filter(Boolean);
 const twoCol=box=>{const c=[...box.children].filter(x=>x.matches('.card,#inst'));if(c.length<2)return;const a=document.createElement('div'),b=document.createElement('div');c[0].before(a,b);const h=Math.ceil(c.length/2);c.forEach((x,i)=>(i<h?a:b).append(x))};
