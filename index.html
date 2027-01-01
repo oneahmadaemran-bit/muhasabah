@@ -236,7 +236,7 @@ nav button:hover{color:var(--ink)}
   <div class="set"><div><span class="lab">Colour</span><div class="sw" id="s-col"></div></div>
     <div><label for="s-look">Look</label><select id="s-look"><option value="bold">Bold</option><option value="calm">Calm</option><option value="persian">Persian</option></select></div>
     <div><label for="s-tone">Light or dark</label><select id="s-tone"><option value="">Same as my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
-    <div id="s-figw"><label for="s-fig">Picture on the front page</label><select id="s-fig"><option value="man">Man in prayer</option><option value="reader">Hooded man</option><option value="own">My own picture</option></select>
+    <div id="s-figw"><label for="s-fig">Picture on the front page</label><select id="s-fig"></select>
       <div id="s-own" style="margin-top:12px" hidden><img id="s-prev" alt="My picture in one colour" hidden><input type="file" id="s-file" accept="image/*" hidden><div class="row"><button class="btn" id="s-pick">Choose a picture</button></div>
       <label class="check"><input type="checkbox" id="s-cut" checked>Remove a plain background</label><p class="small soft">The app makes it one colour. A person against a plain wall, or a cut-out PNG, works best. The picture stays on this device.</p></div></div></div>
   <h2>About me</h2>
@@ -365,7 +365,7 @@ nav button:hover{color:var(--ink)}
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="ms.js?v=6"></script>
+<script src="ms.js?v=7"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), MIN=60000, DAY=864e5;
@@ -398,7 +398,26 @@ const K='muhasabah.';
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{toast('This phone could not save. Free some space, then try again.');return false}};
 let cfg=Object.assign({interval:30,lang:'en-SG',name:'',url:'',key:'',linked:false,remind:false,from:'07:00',to:'22:00',rules:RULES0,targets:{},goals:[],ticks:{},big:[],vision:'',vis:[],visT:{},notes:{},look:'bold',color:'',tone:'',ui:'en',fig:'man',ai:'',ask:{q:0,style:0,lang:0,own:''}},get('cfg',{}));
-if(!['man','reader','own'].includes(cfg.fig))cfg.fig='man';
+/* front page pictures: file, name, and whether it is wide (the words sit lower left) or tall (the words sit at the right). A bust sits higher in the Persian look, so the calligraphy stays off the face */
+const PICS=[{k:'man',f:'prayer.webp',n:'Man in prayer'},{k:'reader',f:'hooded.webp',n:'Hooded man',wide:1},
+  {k:'sage',f:'pics/sage.webp',n:'The writer',wide:1},
+  {k:'warrior',f:'pics/warrior.webp',n:'Arab in white',wide:1},
+  {k:'rider',f:'pics/rider.webp',n:'Seated Arab',wide:1},
+  {k:'rubens',f:'pics/rubens.webp',n:'Man with a long beard',wide:1},
+  {k:'aristotle',f:'pics/aristotle.webp',n:'Aristotle',wide:1},
+  {k:'herakles',f:'pics/herakles.webp',n:'Hercules',bust:1},
+  {k:'philosopher',f:'pics/philosopher.webp',n:'Greek philosopher',bust:1},
+  {k:'epicurus',f:'pics/epicurus.webp',n:'Epicurus',bust:1},
+  {k:'antoninus',f:'pics/antoninus.webp',n:'Roman emperor',bust:1}];
+if(!cfg.figDay){if(cfg.fig!=='own')cfg.fig='day';cfg.figDay=1}   // once: start changing the picture daily
+if(!['day','own',...PICS.map(x=>x.k)].includes(cfg.fig))cfg.fig='day';
+/* every picture is shown once, in a shuffled order, before any comes back. The same day always gives the same picture */
+function dayPic(t){
+  const d=new Date(t),N=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),n=PICS.length,c=Math.floor(N/n);
+  const mix=c=>{let x=c*7919+17;const a=PICS.map((_,i)=>i),R=()=>{x=Math.imul(x^x>>>15,2246822519)+0x9e3779b9|0;return((x^x>>>13)>>>0)/4294967296};for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const a=mix(c);if(n>2&&a[0]===mix(c-1)[n-1])[a[0],a[1]]=[a[1],a[0]];
+  return PICS[n>2?a[N%n]:N%n]}
+const figNow=()=>PICS.find(x=>x.k===cfg.fig)||dayPic(Date.now());
 let rows=get('rows',[]);           // {id,s,min,cat,act,sum,raw,u,syn,del}
 const saveCfg=()=>put('cfg',cfg), saveRows=()=>put('rows',rows);
 const live=()=>rows.filter(r=>!r.del).sort((a,b)=>a.s-b.s);
@@ -803,7 +822,7 @@ function hear(done){
   let first=true;
   listen((t,on)=>{
     if(!on){$('d-hear').close();return}
-    if(first){first=false;drawLang();$('h-text').textContent='';aim=lv=0;{const f=cfg.fig==='own'?pic?.d||'prayer.webp':cfg.fig==='reader'?'hooded.webp':'prayer.webp';$('h-fig').hidden=cfg.look==='calm'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
+    if(first){first=false;drawLang();$('h-text').textContent='';aim=lv=0;{const f=cfg.fig==='own'&&pic?pic.d:figNow().f;$('h-fig').hidden=cfg.look==='calm'||!f;if(f)$('h-fig').src=f}$('h-text').textContent='';if(!$('d-hear').open)$('d-hear').showModal();$('h-stop').focus({preventScroll:true});buzz(35);requestAnimationFrame(pulse);return}
     $('h-text').textContent=t;$('h-text').scrollTop=1e6},
   t=>{if(t)buzz([25,60,25]);done(t)});
 }
@@ -950,8 +969,8 @@ function drawSlab(){
 }
 const WORD='M15.5 117.2Q11.5 113.1 8.9 110.8Q6.4 108.6 4.5 106.9Q2.5 105.2 0 103.5V101.8Q1.2 100 3.4 97.3Q5.6 94.6 8.2 91.8Q10.8 89 13 86.8Q15.2 84.6 16.2 83.9H17.9Q22.3 86.6 24.9 88.9Q27.6 91.2 29.3 93Q31.7 90.2 34 87.7Q36.4 85.3 38.3 83.4Q40.1 81.6 41.1 80.9H42.8Q49.7 85.3 53.5 88.8Q57.3 92.4 57.3 96.4Q57.3 100.6 52.5 105.4Q47.7 110.1 41.8 114.1H40.5Q36.9 110.7 34.6 108.6Q32.4 106.5 30.3 104.8Q26.6 110.6 16.9 117.2ZM14.3 193.5 8.8 191.2Q13.1 179.2 18.5 169.9Q23.8 160.6 29.7 154.2Q35.6 147.8 43.1 144.6Q50.6 141.4 59.7 141.4Q61.5 141.4 64.7 141.8Q67.9 142.1 71.2 142.4Q74.5 142.8 76 142.8Q80.1 142.8 81.4 146.4Q82.8 150 82.8 155.9Q82.8 163 78.9 168.4Q75 173.8 69.4 176.8Q63.7 179.9 58 179.9Q52.3 179.9 46.9 178.5Q41.5 177.2 37.4 177.2Q30.2 177.2 24.8 181.5Q19.4 185.9 14.3 193.5ZM101.1 229.2Q96.9 225 94.4 222.8Q91.9 220.5 90 218.9Q88.2 217.3 85.6 215.6V213.9Q86.8 212.1 89 209.4Q91.2 206.7 93.8 203.9Q96.4 201.1 98.6 198.9Q100.8 196.7 101.8 196H103.5Q110.4 200.4 114.2 204Q118 207.5 118 211.5Q118 215.8 113.2 220.5Q108.4 225.2 102.5 229.2ZM58 179.9Q54.3 179.9 52.8 175.6Q51.2 171.4 51.2 166.7Q51.2 160 55 154.6Q58.7 149.2 64.4 146Q70.1 142.8 76 142.8Q79.4 142.8 82.4 142.1Q85.5 141.4 88.2 139.5Q91 137.5 93.6 134Q97.1 129 99.2 126.5Q101.3 124.1 102.7 123.3Q104.2 122.5 105.7 122.5Q107.9 122.5 109.4 123.1Q110.9 123.7 112.9 124.3Q115 124.9 118.3 124.9Q121.7 124.9 123.4 128.2Q125.1 131.5 125.1 138.4Q125.1 147.7 121.4 152.3Q117.8 156.9 112.6 156.9Q107.7 156.9 104.5 155.3Q101.3 153.7 99 152.2Q96.8 150.7 94.6 150.7Q93.9 150.7 93 151.6Q92 152.5 90.5 154.4Q89.2 156.1 87.3 158.9Q85.5 161.7 83.1 165.2Q78.4 172.4 72.1 176.1Q65.9 179.9 58 179.9ZM112.6 156.9Q109.1 156.9 107.5 152.8Q105.9 148.7 105.9 143.4Q105.9 134 109.6 129.5Q113.3 124.9 118.3 124.9Q127.3 124.9 134.9 120.2Q142.6 115.5 148.3 106.4Q150 103.8 151.2 102Q152.4 100.1 153.3 98.8Q154.2 97.4 154.9 96.6Q156.3 94.9 157.4 94.5Q158.6 94.1 160.3 94.1Q162.8 94.1 166 95.6Q167.7 96.2 169.5 96.7Q171.3 97.1 173.1 97.1Q178.5 97.1 182.6 94.1Q186.6 91.2 189.5 86L191.8 85.5Q193.3 86.6 196 87.2Q198.7 87.8 201.6 87.8Q207.2 87.8 211 83Q214.9 78.2 216.9 69.8L223 70.5Q220.1 87.5 216.2 97.8Q212.2 108 207.1 112.5Q201.9 117 195.5 117Q193.8 117 191.5 116.6Q189.1 116.1 186.3 115.1Q181.5 123.7 176.1 126.4Q170.8 129.1 166.9 129.1Q161.3 129.1 156.8 125.9Q152.5 122.9 150.5 122.9Q148.2 122.9 143.3 131.8Q140.4 137 137.3 141.5Q134.2 146 130.6 149.3Q126.9 152.9 122.5 154.9Q118 156.9 112.6 156.9ZM276.1 174.3Q262.3 174.3 256 164.9Q249.8 155.6 249.8 134.2Q249.8 130.1 249.9 126.1Q250 122 250.2 116.9Q250.5 111.8 250.8 104.6Q251.2 97.4 251.7 87.1Q252.3 73.2 253.5 61.8Q254.7 50.4 257.1 40.3Q259.6 30.2 264.1 20.1L268.5 21.2Q267.7 25.1 266.6 33.4Q265.5 41.6 264.5 52.5Q263.5 63.4 262.8 75.7Q262.1 88 262.1 100Q262.1 109.4 263.5 116.2Q264.8 123.1 267.5 127.3Q270.2 131.6 274.4 133.8Q278.6 135.9 284.4 135.9Q288.4 135.9 290.1 140.2Q291.8 144.5 291.8 152.2Q291.8 158.8 290 163.8Q288.2 168.7 284.8 171.5Q281.3 174.3 276.1 174.3ZM276.1 174.3Q272.9 174.3 270.7 170.3Q268.5 166.4 268.5 157.3Q268.5 151.5 269.7 147.5Q270.9 143.4 273.2 140.9Q275.6 138.4 278.4 137.1Q281.2 135.9 284.4 135.9Q299.4 135.9 310.2 133.2Q320.9 130.5 328.2 126.3Q335.4 122.2 339.8 117.8Q338.6 117.8 333.4 117.7Q328.2 117.7 321 117.4Q313.9 117.2 306.7 116.6Q299.5 116.1 294.1 115.5Q288.7 114.8 287.4 113.8L286.4 111.4Q288.7 103 290.9 97.8Q293 92.5 294.8 89.7Q296.7 86.8 298.2 85.8Q299.7 84.8 300.5 84.8Q301.6 84.8 302.9 85.4Q304.3 86 304.3 87.3V88Q310.7 88.8 318.4 89.6Q326.2 90.3 332.9 90.9Q339.7 91.4 342.9 91.7L362.2 93L362.4 96.4Q356.2 107 350 116.4Q343.9 125.7 338 133.7Q330.2 144 320.8 153.3Q311.3 162.7 300.2 168.5Q289.1 174.3 276.1 174.3ZM295.8 97.8Q295.2 97.8 294.2 97.4Q293.3 97.1 293.3 95.6Q293.3 93.4 294.7 90.3Q296.2 87.1 299.1 82.9Q302.1 78.7 306.4 73.7Q319.6 58.2 354.5 43.8Q352.8 42.3 351.1 40Q349.4 37.8 349.4 34.2Q349.4 30.5 351.6 25.4Q353.8 20.2 357 15Q360.2 9.8 362.9 6.2Q368 0 375.2 0Q377.7 0 381.9 1.2Q386 2.4 390.1 4.6Q394.3 6.9 397.1 9.9Q400 13 400 16.7Q400 19.9 397.6 25.6Q395.3 31.4 391.4 37.3Q387.5 43.3 382.8 47.7Q379.6 50.6 375.6 52.5Q371.7 54.4 366.8 55.5Q361.9 56.5 355.7 58.3Q349.4 60.2 341.7 62.9Q330.6 66.8 322.9 72Q315.2 77.2 310.7 82.3Q306.1 87.3 304.3 90.9Q300.7 97.8 295.8 97.8Z';
 function drawPersian(min,word,ask,own){
-  const now=Date.now(),d0=day0(now),up=Math.min(1,min/960),H=524,reader=cfg.fig==='reader'&&!own;
-  const im=own?(pic.cut?[pic.d,30,74,340,414]:[pic.d,70,96,260,392]):reader?['hooded.webp',-22,84,322,394]:['prayer.webp',0,66,240,426];
+  const now=Date.now(),d0=day0(now),up=Math.min(1,min/960),H=524,P=figNow(),reader=!!P.wide&&!own;
+  const im=own?(pic.cut?[pic.d,30,74,340,414]:[pic.d,70,96,260,392]):reader?[P.f,-22,84,322,394]:P.bust?[P.f,6,74,240,282]:[P.f,0,66,240,426];
   const img=c=>`<image href="${im[0]}" x="${im[1]}" y="${im[2]}" width="${im[3]}" height="${im[4]}" preserveAspectRatio="${own&&!pic.cut?'xMidYMid slice':'xMidYMax meet'}" class="${c}"`;
   const tone=(id,k)=>`<filter id="${id}" color-interpolation-filters="sRGB"><feComponentTransfer>${['R','G','B'].map((n,q)=>`<feFunc${n} type="table" tableValues="${[0,.02,.12,.36,.68,.92,1].map(v=>(k*Math.pow(v,[.86,1.04,1.4][q])).toFixed(3)).join(' ')}"/>`).join('')}</feComponentTransfer></filter>`;
   const nd=l=>l.map(([x,y])=>`<circle class="nd" cx="${x}" cy="${y}" r="3.2"/>`).join(''),wy=reader?258:236;
@@ -976,10 +995,10 @@ function drawArt(min){
   const now=Date.now(),word=dlab(now,{weekday:'long'}).toUpperCase(),h=new Date(now).getHours();
   // the day's name always fills the full width, so measure it first
   const cx=document.createElement('canvas').getContext('2d');cx.font='900 100px Archivo';try{cx.fontStretch='extra-condensed'}catch{}
-  const fs=Math.min(150,37600/cx.measureText(word).width*(cx.fontStretch==='extra-condensed'?1:1.5)),base=34+fs*.70,Y=base+16,own=cfg.fig==='own'&&pic,man=own||cfg.fig!=='reader',H=Y+376;
+  const fs=Math.min(150,37600/cx.measureText(word).width*(cx.fontStretch==='extra-condensed'?1:1.5)),base=34+fs*.70,Y=base+16,own=cfg.fig==='own'&&pic,P=figNow(),man=own||!P.wide,H=Y+376;
   const ask=cfg.ui==='ms'?['HARI INI','MACAM','MANA?']:[h<5||h>=19?'HOW WAS':'HOW IS','YOUR','DAY?'];
   if(cfg.look==='persian')return drawPersian(min,word,ask,own);
-  const up=Math.min(1,min/960),FY=H-398,img=c=>own?`<image href="${pic.d}" ${pic.cut?`x="0" y="${H-414}" width="346" height="414" preserveAspectRatio="${'xMinYMax meet'}"`:`x="12" y="${Y}" width="352" height="${H-Y}" preserveAspectRatio="xMidYMid slice"`} class="${c}"`:man?`<image href="prayer.webp" x="0" y="${H-414}" width="233" height="414" class="${c}"`:`<image href="hooded.webp" x="0" y="${H-411}" width="346" height="411" class="${c}"`;
+  const up=Math.min(1,min/960),FY=H-398,img=c=>own?`<image href="${pic.d}" ${pic.cut?`x="0" y="${H-414}" width="346" height="414" preserveAspectRatio="${'xMinYMax meet'}"`:`x="12" y="${Y}" width="352" height="${H-Y}" preserveAspectRatio="xMidYMid slice"`} class="${c}"`:man?`<image href="${P.f}" preserveAspectRatio="xMinYMax meet" x="0" y="${H-414}" width="233" height="414" class="${c}"`:`<image href="${P.f}" preserveAspectRatio="xMinYMax meet" x="0" y="${H-411}" width="346" height="411" class="${c}"`;
   // one hue only: the same tone curve from black to bright, and the day adds the light
   const tone=(id,k,c)=>`<filter id="${id}" color-interpolation-filters="sRGB"><feComponentTransfer>${['R','G','B'].map((n,q)=>`<feFunc${n} type="table" tableValues="${[0,.015,.09,.3,.62,.9,1].map(v=>(k*Math.pow(v,c[q])).toFixed(3)).join(' ')}"/>`).join('')}</feComponentTransfer></filter>`;
   const GREY=[1,1.03,1.07],GOLD=[.72,1.12,3.4];
@@ -990,7 +1009,7 @@ function drawArt(min){
   <g mask="url(#fade)"><rect x="12" y="${Y}" width="352" height="${H-Y}" style="fill:var(--block)"/><pattern id="gr" width="190" height="190" patternUnits="userSpaceOnUse"><image href="grain.png" width="190" height="190"/></pattern><rect class="gb" x="12" y="${Y}" width="352" height="${H-Y}" fill="url(#gr)"/>
   <g transform="translate(350 ${Y+6}) rotate(90)"><text font-family="Archivo" font-weight="900" font-size="43" style="font-stretch:62%" fill="var(--ink)">MUHASABAH</text></g>
   ${figure}</g>
-  <g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="33" style="font-stretch:66%${own?';paint-order:stroke;stroke:#171514;stroke-width:9px;stroke-linejoin:miter':''}">${ask.map((l,i)=>`<text x="${man?236:22}" y="${Y+(man?250:258)+i*29}">${l}</text>`).join('')}</g></svg>`;
+  <g font-family="Archivo" font-weight="900" fill="var(--askc)" font-size="33" style="font-stretch:66%${own||P.wide?';paint-order:stroke;stroke:#171514;stroke-width:9px;stroke-linejoin:miter':''}">${ask.map((l,i)=>`<text x="${man?236:22}" y="${Y+(man?250:258)+i*29}">${l}</text>`).join('')}</g></svg>`;
   $('cap').textContent=min?`${dur(min)} recorded. The more you share, the more light there is.`:'Quiet so far. Tell me what you did.';
   const w=$('word').getBBox?.().width;if(w>1){const k=376/w;$('word').setAttribute('transform',`translate(${200-200*k} 0) scale(${k} 1)`)}
 }
@@ -1214,7 +1233,7 @@ let pt;function pushSettings(){if(!cfg.linked)return;clearTimeout(pt);pt=setTime
 function drawSettings(){
   $('s-oldrm').hidden=!(fromRoad().length||cfg.big.length||cfg.vision);
   $('s-ui').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===cfg.ui));
-  $('s-name').value=cfg.name;$('s-look').value=cfg.look;$('s-tone').value=cfg.tone;drawSw();$('s-fig').value=cfg.fig;$('s-figw').hidden=cfg.look==='calm';ownUI();$('s-int').value=cfg.interval;$('s-lang').value=cfg.lang;$('s-url').value=cfg.url;$('s-key').value=cfg.key;
+  $('s-name').value=cfg.name;$('s-look').value=cfg.look;$('s-tone').value=cfg.tone;drawSw();$('s-fig').innerHTML=[['day','A different one every day'],...PICS.map(x=>[x.k,x.n]),['own','My own picture']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('s-fig').value=cfg.fig;$('s-figw').hidden=cfg.look==='calm';ownUI();$('s-int').value=cfg.interval;$('s-lang').value=cfg.lang;$('s-url').value=cfg.url;$('s-key').value=cfg.key;
   $('s-rem').checked=cfg.remind;$('s-from').value=cfg.from;$('s-to').value=cfg.to;$('s-hours').hidden=!cfg.remind;$('s-rules').value=cfg.rules;
   $('s-tn').textContent=Object.keys(CATS).map(k=>k in CAT0?k:CATS[k]).join(', ');
   $('s-cats').innerHTML=Object.entries(CATS).map(([k,v],i)=>`<li><span>${v}</span>${k in CAT0?'':`<button data-x="${k}" aria-label="Remove ${v}">Remove</button>`}<button data-up="${k}" aria-label="Move ${v} up"${i?'':' disabled'}>&#8593;</button></li>`).join('');
@@ -1300,6 +1319,7 @@ navigator.storage?.persist?.();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 cards($('v-settings'));{const w=document.createElement('div');w.className='set-cols';w.append(...[...$('v-settings').children].slice(1));$('v-settings').append(w);twoCol(w)}
 setLook();show('today');sync();
+if(cfg.fig==='day'&&cfg.look!=='calm')setTimeout(()=>{new Image().src=dayPic(addDays(Date.now(),1)).f},3000);   // tomorrow's picture is ready even offline
 try{if(sessionStorage.getItem('at')){sessionStorage.removeItem('at');show('settings')}}catch{}
 </script>
 </body>
