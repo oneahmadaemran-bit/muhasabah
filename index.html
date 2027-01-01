@@ -136,7 +136,7 @@ ol{padding-left:22px;margin:0 0 14px}ol li{margin-bottom:10px}
 nav button[aria-current=page]:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}nav svg{width:30px;height:30px}
 nav button:hover{color:var(--ink)}
 .wrap{max-width:1080px;padding:0 32px 140px}.slab .in{max-width:none;padding:44px 32px 14px}#hi{font-size:42px}
-#v-today .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:0 18px;align-items:start}#todaysum:empty{display:none}#todaysum:empty+.card{grid-column:1/-1}
+#v-today .wrap{max-width:640px}
 #goals,#review{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#review .seg,#goals>.empty,#goals>.row,#goals>.card{grid-column:1/-1}#goals>.row{justify-content:center}#goals>.row .btn{flex:0 1 300px}
 .set-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
 .goal,#goals .card{height:calc(100% - 14px)}#v-review .seg{max-width:420px;margin-inline:auto}#v-review .head{justify-content:center;gap:24px}#v-review .head h1{font-size:28px;min-width:300px}
@@ -200,7 +200,7 @@ nav button:hover{color:var(--ink)}
 [data-look=bold] :is(.orb i,.orb span){border-radius:0}[data-look=bold] .orb span{background:var(--deep)}[data-look=bold] .orb i{background:none!important;border:5px solid var(--onac);opacity:1!important}
 @media(min-width:900px){[data-look=bold] .slab .in{max-width:640px;padding:20px 20px 0}
 [data-look=bold] nav button[aria-current=page]:before{background:var(--accent);border-radius:0}[data-look=bold] #goals{gap:0 32px}[data-look=bold] #mic{box-shadow:0 0 0 6px var(--bg)}
-[data-look=bold] #v-today{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);max-width:1140px;margin:0 auto}[data-look=bold] #v-today[hidden]{display:none}#nowbox{grid-column:1/-1}[data-look=bold] #v-today .wrap{display:block;width:100%;padding-top:14px}}
+[data-look=bold] #v-today .wrap{padding:14px 20px 140px}}
 @media(max-height:700px){.ask{font-size:44px!important}.said{font-size:22px!important;margin:12px 0}.hear .link{margin-bottom:44px!important}.hear{padding-top:24px!important}.hint{margin-top:44px!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Persian look: sand paper, a watercolour splash, thin drafting lines, and a word that crosses the picture */
@@ -216,10 +216,8 @@ nav button:hover{color:var(--ink)}
     <div class="in"><i id="sun" aria-hidden="true"></i><p id="date"></p><h1 id="hi"></h1><p id="ask"></p><p id="since" class="small"></p><div id="art" aria-hidden="true"></div><p id="cap"></p><div id="habits"></div><button class="link" id="type">Type it instead</button></div>
   </section>
   <div class="wrap">
-    <div id="nowbox" hidden></div><div id="todaysum"></div>
-    <h2>What you did today</h2>
-    <ul class="log" id="log"></ul>
-    <p class="small soft" id="sync" style="margin-top:14px"></p>
+    <div id="nowbox" hidden></div>
+    <p class="small soft" id="sync" style="margin-top:14px;text-align:center"></p>
   </div>
 </main>
 
@@ -934,7 +932,7 @@ $('e-del').onclick=()=>{if(!confirm('Delete this record? This cannot be undone.'
 function cards(box){
   let c=null;for(const el of [...box.children]){
     if(el.matches('h2,.solo')){c=document.createElement('section');c.className='card';el.before(c)}
-    else if(el.matches('.head,#inst,#habits,#todaysum,#nowbox,.card')){c=null;continue}
+    else if(el.matches('.head,#inst,#habits,#nowbox,.card')){c=null;continue}
     if(c)c.append(el)}
 }
 
@@ -1021,14 +1019,10 @@ const timesHTML=l=>{const a=acts(l).filter(x=>x.n>1&&x.act!=='Other');return a.l
 function drawToday(){
   drawNow();drawSlab();drawHabits();
   const d=day0(Date.now()),list=live().filter(r=>r.s>=d);
-  $('todaysum').innerHTML=list.length?`<h2>Your day so far</h2>${Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/Math.max(...Object.keys(CATS).map(x=>total(list,x)))*100}%"></i></div></div>`).join('')}${timesHTML(list)}`:'';
   drawArt(total(list));
-  $('log').innerHTML=logHTML(list)
-   ||'<li class="empty">Nothing here yet, and that is fine. Try saying "I read for 20 minutes" or "I had lunch with my family".</li>';
-  cards($('todaysum'));drawSync();
+  drawSync();
 }
 const logTap=e=>{const b=e.target.closest('.log button');if(!b)return false;b.dataset.id?openOld(b.dataset.id):openNew('',+b.dataset.ge,{s:+b.dataset.gs});return true};
-$('log').onclick=logTap;
 
 /* ---------- week, month and year review ---------- */
 let mode='day',wk=day0(Date.now()),pick=null;
@@ -1075,7 +1069,7 @@ function squares(){
 const catRows=list=>{const mx=Math.max(...Object.keys(CATS).map(x=>total(list,x)));return Object.keys(CATS).filter(k=>total(list,k)).map(k=>`<div class="cat"><div class="l"><span>${CATS[k]}</span><span class="num">${dur(total(list,k))}</span></div><div class="track"><i style="width:${total(list,k)/mx*100}%"></i></div></div>`).join('')};
 function dayHTML(){
   const list=pList(),done=cfg.goals.filter(g=>gDays(g,wk,addDays(wk,1))).map(g=>g.name).concat(stepsOn(iso(wk)).map(x=>x.text));
-  return squares()+`<h2>${isCur()?'Today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${timesHTML(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(esc).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:(done.length?`<p style="font-weight:700">\u2713 ${done.map(esc).join(', ')}</p><p class="soft small" style="margin-top:8px">Ticked without a time.</p>`:'<p class="soft">Nothing recorded on this day.</p>'));
+  return squares()+`<h2>${isCur()?'What you did today':dlab(wk,{weekday:'long',day:'numeric',month:'long'})}</h2>`+(list.length?`${catRows(list)}${timesHTML(list)}${done.length?`<p style="margin-top:16px;font-weight:700">\u2713 ${done.map(esc).join(', ')}</p>`:''}<ul class="log" style="margin-top:14px">${logHTML(list)}</ul><div class="row" style="margin-top:16px"><button class="btn" data-report="period">Share a summary</button></div>`:(done.length?`<p style="font-weight:700">\u2713 ${done.map(esc).join(', ')}</p><p class="soft small" style="margin-top:8px">Ticked without a time.</p>`:`<p class="soft">${isCur()?'Nothing here yet, and that is fine. Try saying "I read for 20 minutes" or "I had lunch with my family".':'Nothing recorded on this day.'}</p>`));
 }
 const goalLines=()=>cfg.goals.map(g=>{const e=Math.min(move(mode,wk,1),day0(Date.now())+DAY),a=Math.max(wk,day0(Math.min(g.since,...gRows(g,0,Infinity).map(r=>r.s),...tickDays(g)))),n=Math.round((e-a)/DAY);if(n<1)return'';const c=gDays(g,a,e);return `${g.name}: done on ${c} of ${n} day${n>1?'s':''}, goal ${g.n} a week.`}).filter(Boolean);
 const twoCol=box=>{const c=[...box.children].filter(x=>x.matches('.card,#inst'));if(c.length<2)return;const a=document.createElement('div'),b=document.createElement('div');c[0].before(a,b);const h=Math.ceil(c.length/2);c.forEach((x,i)=>(i<h?a:b).append(x))};
@@ -1298,12 +1292,13 @@ function draw(){view==='today'?drawToday():view==='goals'?drawGoals():view==='re
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;show(b.dataset.v)};
 function show(v){view=v;for(const x of ['today','goals','review','settings'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));draw();scrollTo(0,0)}
 let shown=day0(Date.now());
-setInterval(()=>{if(view!=='today')return;const d=day0(Date.now());if(d!==shown){shown=d;drawToday()}else{const m=running()?.min;drawNow();running()?.min!==m?drawToday():drawSlab()}},15000);
+// after midnight, Review opens on the new day unless another day was chosen
+setInterval(()=>{if(view!=='today')return;const d=day0(Date.now());if(d!==shown){if(wk===p0(mode,shown)){wk=p0(mode,d);pick=null}shown=d;drawToday()}else{const m=running()?.min;drawNow();running()?.min!==m?drawToday():drawSlab()}},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='today')drawToday();sync()}});
 addEventListener('online',sync);
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-cards(document.querySelector('#v-today .wrap'));cards($('v-settings'));{const w=document.createElement('div');w.className='set-cols';w.append(...[...$('v-settings').children].slice(1));$('v-settings').append(w);twoCol(w)}
+cards($('v-settings'));{const w=document.createElement('div');w.className='set-cols';w.append(...[...$('v-settings').children].slice(1));$('v-settings').append(w);twoCol(w)}
 setLook();show('today');sync();
 try{if(sessionStorage.getItem('at')){sessionStorage.removeItem('at');show('settings')}}catch{}
 </script>
