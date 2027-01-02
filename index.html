@@ -216,12 +216,34 @@ nav button:hover{color:var(--ink)}
 @media(prefers-color-scheme:dark){[data-persian][data-look=bold]{--bg:#0f1a1c;--card:#0f1a1c;--ink:#ecdcb9;--deep:#091011;--soft:#b9ab8c;--line:#3a4a49;--fill:#1d2c2e;--accent:var(--a-d,#1b8f96);--rim:#d9a531}}
 [data-persian][data-look=bold] :is(.f1,.f2){filter:url(#p1)}[data-persian][data-look=bold] .f1{filter:url(#p0)}[data-persian][data-look=bold] #cap{margin-top:14px}[data-persian][data-look=bold] .wrap .card{border-top-width:3px}
 #art .ln{fill:none;stroke:var(--ink);stroke-width:1.1}#art .nd{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
+/* ---------- computer: two columns, and the round button moves into the side menu ---------- */
+.wide{display:none}
+.copy #goals :is(#g-add,#v-add,.link),.copy [data-did],body:not(.copy) #p-from,.copy #d-plan :is(#p-new,div:has(>#p-t),.two:has(#p-d),div:has(>#p-r),#p-ok,#p-del){display:none}
+@media(min-width:1000px){
+#mic,[data-look=bold] #mic{left:14px;bottom:24px;width:64px;height:64px;box-shadow:none}#mic svg{width:30px;height:30px}
+.wrap{max-width:1280px;padding:0 48px 56px}#toast{bottom:28px}
+.head h1{text-align:left}[data-look=bold] .head{padding-top:28px}
+#v-today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start;max-width:1280px;margin:0 auto;padding:0 48px;min-height:100vh}
+#v-today .slab{position:sticky;top:0}#v-today .wrap,[data-look=bold] #v-today .wrap{max-width:none;margin:0;padding:28px 0 56px}
+[data-look=bold] #v-today :is(.slab,.in,.wrap){display:contents}
+[data-look=bold] #v-today{grid-template-columns:min(46vw,620px,calc((100vh - 76px)*var(--art,.8))) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;justify-content:center}
+[data-look=bold] #v-today>*{min-width:0}[data-look=bold] #art{grid-column:1;grid-row:1/8;margin:0;position:sticky;top:20px}
+[data-look=bold] #cap{grid-column:2;grid-row:1;margin:28px 0 0!important;padding:0 0 18px;font-size:19px}
+[data-look=bold] #v-today :is(.wide,#habits,#type,#nowbox,#plan,#sync){grid-column:2}
+[data-look=bold] .wide{display:block;grid-row:2;border-top:5px solid var(--ink);padding-top:16px}.wide:has(+#habits:empty){display:none!important}
+[data-look=bold] #habits{grid-row:3}[data-look=bold] #type{grid-row:4;justify-self:start}[data-look=bold] #nowbox{grid-row:5;margin:0 0 14px}
+[data-look=bold] #plan{grid-row:6}[data-look=bold] #sync{grid-row:7;text-align:left!important;padding-bottom:40px}
+[data-look=bold] .hab{gap:8px}[data-look=bold] .hab span{padding:9px 15px 9px 10px}.hab button{font-size:16px}
+#goals,#review,.set-cols{gap:0 48px!important}[data-look=calm] #v-today:before{position:fixed;inset:0;height:auto}
+#goals>.card{grid-column:2;height:auto!important}#goals>.card:first-of-type{grid-column:1;grid-row:1/span 20}
+#goals>.from{grid-column:1/-1;margin-bottom:10px}#goals:has(>.from)>.card:first-of-type{grid-row:2/span 20}
+}
 </style>
 </head>
 <body>
 <main id="v-today">
   <section class="slab" id="slab">
-    <div class="in"><i id="sun" aria-hidden="true"></i><p id="date"></p><h1 id="hi"></h1><p id="ask"></p><p id="since" class="small"></p><div id="art" aria-hidden="true"></div><p id="cap"></p><div id="habits"></div><button class="link" id="type">Type it instead</button></div>
+    <div class="in"><i id="sun" aria-hidden="true"></i><p id="date"></p><h1 id="hi"></h1><p id="ask"></p><p id="since" class="small"></p><div id="art" aria-hidden="true"></div><p id="cap"></p><h2 class="wide">Every day</h2><div id="habits"></div><button class="link" id="type">Type it instead</button></div>
   </section>
   <div class="wrap">
     <div id="nowbox" hidden></div><div id="plan"></div>
@@ -356,6 +378,7 @@ nav button:hover{color:var(--ink)}
   <div class="l"><h2 id="p-title" tabindex="-1" autofocus style="outline:0">My planner</h2><button class="link" id="p-x">Close</button></div>
   <div><div class="pm"><button id="p-prev" aria-label="Earlier">&#8249;</button><b id="p-m" aria-live="polite"></b><button id="p-next" aria-label="Later">&#8250;</button></div><div id="p-cal"></div></div>
   <div id="p-list"></div>
+  <p id="p-from" class="soft">Your planner comes from your phone. Change it there.</p>
   <h3 id="p-new">Add something</h3>
   <div><label for="p-t">What is it?</label><input id="p-t" maxlength="120" placeholder="Meeting with Ustaz"></div>
   <div class="two"><div><label for="p-d">Date</label><input id="p-d" type="date"></div><div><label for="p-h">Time (optional)</label><input id="p-h" type="time"></div></div>
@@ -388,7 +411,7 @@ nav button:hover{color:var(--ink)}
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="ms.js?v=9"></script>
+<script src="ms.js?v=11"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), MIN=60000, DAY=864e5;
@@ -445,7 +468,7 @@ let rows=get('rows',[]);           // {id,s,min,cat,act,sum,raw,u,syn,del}
 /* Goals go one way: the main device (the phone) sends them, and a computer on the same Sheet copies them and never sends its own. */
 const isMain=()=>cfg.role?cfg.role==='main':matchMedia('(pointer:coarse)').matches;
 const follows=()=>cfg.linked&&!isMain()&&(cfg.role==='follow'||!!cfg.lead);   // lead: a main device has sent its goals
-const snap=()=>JSON.stringify([cfg.goals,cfg.vis,cfg.big,cfg.ticks]);
+const snap=()=>JSON.stringify([cfg.goals,cfg.vis,cfg.big,cfg.ticks,cfg.plan]);
 let seen=snap();
 function saveCfg(){const ok=put('cfg',cfg),n=snap();if(n!==seen){seen=n;pushSettings()}return ok}
 const saveRows=()=>put('rows',rows);
@@ -665,6 +688,8 @@ function drawHabits(){
   const nx=stepGoals().map(b=>[b,b.steps.find(x=>!x.done)]).filter(x=>x[1]).slice(0,3);
   if(nx.length)$('habits').innerHTML+=`<ul class="next">${nx.map(([b,x])=>`<li><button data-b="${b.id}" data-s="${x.id}"><i class="box" aria-hidden="true"></i><span><small>Next step</small><em class="mine">${esc(x.text)}</em></span></button></li>`).join('')}</ul>`;
 }
+/* on a computer that copies the phone, a tap on a goal explains itself instead of changing and jumping back */
+document.addEventListener('click',e=>{if(follows()&&e.target.closest('#habits button,#goals [data-g],#goals .steps button')){e.stopPropagation();e.preventDefault();toast('Goals here come from your phone. Change them there.')}},true);
 $('habits').onclick=e=>{const n=e.target.closest('[data-s]');if(n)return stepTick(n.dataset.b,n.dataset.s);const b=e.target.closest('[data-h]');if(!b)return;const g=cfg.goals.find(x=>x.id===b.dataset.h),d=day0(Date.now()),k=iso(d),r=gRows(g,d,d+DAY).pop();if(r)return openOld(r.id);
   const t=cfg.ticks[g.id]=cfg.ticks[g.id]||{},on=!t[k];if(on)t[k]=1;else delete t[k];saveCfg();draw();toast(on?`${g.name} is ticked for today. Say it out loud to add the time.`:'Tick removed.')};
 function stepTick(b,id){const g=stepGoals().find(x=>x.id===b),x=g&&g.steps.find(y=>y.id===id);if(!x)return;x.done=!x.done;x.doneOn=x.done?iso(Date.now()):null;saveCfg();draw();toast(x.done?`Step done. ${g.steps.filter(y=>y.done).length} of ${g.steps.length} steps.`:'Step open again.')}
@@ -741,7 +766,7 @@ $('v-ok').onclick=()=>{const bad=x=>{$('v-err').textContent=x;$('v-err').hidden=
   const old=cfg.vis.find(g=>g.id===vid),g={id:vid||'v'+Date.now().toString(36),name,span:vspan,start:old?old.start:day0(Date.now()),cat:vcat,h,kw,all,target,unit:target?unit:'',now:old?.now||0,st:vst,steps:readSteps(old?.steps||[])};
   if(old)cfg.vis[cfg.vis.indexOf(old)]=g;else cfg.vis.push(g);saveCfg();$('d-vis').close();draw();toast(old?'Goal saved.':'Goal set. Your time on it is counted from today.')};
 $('v-del').onclick=()=>{if(confirm('Delete this goal? Your records stay.')){cfg.vis=cfg.vis.filter(g=>g.id!==vid);saveCfg();$('d-vis').close();draw()}};
-function drawGoals(){$('goals').innerHTML=visionHTML()+habitsHTML()+wordsHTML();cards($('goals'))}
+function drawGoals(){$('goals').innerHTML=(follows()?'<p class="from soft">These goals come from your phone. Change them there.</p>':'')+visionHTML()+habitsHTML()+wordsHTML();cards($('goals'))}
 function bigHTML(){
   const left=b=>{const n=b.date?Math.round((+new Date(b.date+'T00:00')-day0(Date.now()))/DAY):null;return n===null?'':n<0?'The date has passed':n===0?'Today':`${n} days left`};
   const big=cfg.big.map(b=>{const k=b.steps.filter(x=>x.done).length;return `<section class="goal big"><div class="l"><h3>${esc(b.title)}</h3><button class="link" data-bx="${b.id}">Remove</button></div>${b.why?`<p class="soft">${esc(b.why)}</p>`:''}<div class="track" style="margin-top:12px" aria-hidden="true">${k?`<i style="width:${k/b.steps.length*100}%"></i>`:''}</div><p class="small soft gl"><span>${k} of ${b.steps.length} steps</span><span>${left(b)}</span></p>
@@ -1313,12 +1338,19 @@ const safeG=x=>{try{const o=JSON.parse(x||'{}');return Object.fromEntries(Object
 const dn=d=>Math.round(Date.parse(d+'T00:00Z')/864e5),nd=n=>new Date(n*864e5).toISOString().slice(0,10);
 const packT=t=>{const a=Object.keys(t).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).map(dn).sort((x,y)=>x-y);if(!a.length)return'';let b=0n;for(const n of a)b|=1n<<BigInt(n-a[0]);return a[0]+'.'+b.toString(16)};
 const openT=x=>{const m=/^(\d{5})\.([0-9a-f]{1,2000})$/.exec(x||'');if(!m)return[];const b=BigInt('0x'+m[2]).toString(2),o=[];for(let i=0;i<b.length;i++)if(b[b.length-1-i]==='1')o.push(nd(+m[1]+i));return o};
-const shared=()=>!isMain()?cfg.goals:[...cfg.goals,{id:'_s',main:1,vis:cfg.vis,big:cfg.big,ticks:Object.fromEntries(cfg.goals.map(g=>[g.id,packT(cfg.ticks[g.id]||{})]).filter(x=>x[1]))}];
+/* planner: the last 30 days and everything ahead, nearest first. If it will not fit, the furthest dates are left out */
+function shared(){const a=sharedGoals(),s=a[a.length-1];if(!isMain())return a;
+  const from=iso(addDays(Date.now(),-30)),size=()=>new Blob([JSON.stringify(a)]).size;
+  s.plan=cfg.plan.filter(e=>e.d>=from).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.id<y.id?-1:1);
+  while(s.plan.length&&size()>8900)s.plan.pop();return a}
+const sharedGoals=()=>!isMain()?cfg.goals:[...cfg.goals,{id:'_s',main:1,vis:cfg.vis,big:cfg.big,ticks:Object.fromEntries(cfg.goals.map(g=>[g.id,packT(cfg.ticks[g.id]||{})]).filter(x=>x[1]))}];
 function take(list){ // replace the goals here with the ones in the Sheet
   const s=list.find(x=>x&&x.id==='_s')||{},ok=x=>x&&/^[a-z]\w*$/i.test(x.id);
   if(!cfg.lead&&!isMain()&&(cfg.goals.length||cfg.vis.length||cfg.big.length))put('before',{goals:cfg.goals,vis:cfg.vis,big:cfg.big,ticks:cfg.ticks});   // one safety copy
   cfg.goals=list.filter(x=>ok(x)&&Array.isArray(x.kw));cfg.vis=(s.vis||[]).filter(ok);cfg.big=(s.big||[]).filter(x=>ok(x)&&Array.isArray(x.steps));
   cfg.ticks=Object.fromEntries(cfg.goals.map(g=>[g.id,Object.fromEntries(openT(s.ticks?.[g.id]).map(d=>[d,1]))]));
+  if(Array.isArray(s.plan)){if(!isMain()&&cfg.plan.length&&!get('beforePlan'))put('beforePlan',cfg.plan);
+    cfg.plan=s.plan.filter(e=>ok(e)&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&typeof e.t==='string')}
   if(s.main)cfg.lead=1;seen=snap();put('cfg',cfg)}
 const prefs=()=>({action:'settings',goals:shared(),remind:{on:cfg.remind,every:cfg.interval,from:cfg.from,to:cfg.to,offset:-new Date().getTimezoneOffset(),link:location.href.split(/[?#]/)[0]}});
 async function pull(){
@@ -1429,7 +1461,7 @@ $('s-wipe').onclick=()=>{if(confirm('Erase all records on this phone? Records al
 
 /* ---------- pages ---------- */
 let view='today';
-function draw(){view==='today'?drawToday():view==='goals'?drawGoals():view==='review'?drawReview():drawSettings()}
+function draw(){document.body.classList.toggle('copy',follows());view==='today'?drawToday():view==='goals'?drawGoals():view==='review'?drawReview():drawSettings()}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;show(b.dataset.v)};
 function show(v){view=v;for(const x of ['today','goals','review','settings'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));draw();scrollTo(0,0)}
 let shown=day0(Date.now());
