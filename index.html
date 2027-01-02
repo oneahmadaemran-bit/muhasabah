@@ -282,6 +282,7 @@ nav button:hover{color:var(--ink)}
     <div><label for="s-key">Key</label><input id="s-key" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <label class="check"><input type="checkbox" id="s-rem">Email me when a check-in is due</label>
     <div class="two" id="s-hours"><div><label for="s-from">From</label><input id="s-from" type="time"></div><div><label for="s-to">Until</label><input id="s-to" type="time"></div></div>
+    <div><label for="s-role">Goals on this device</label><select id="s-role"><option value="main">Main device: sends its goals</option><option value="follow">Copies goals from my phone</option></select></div>
     <div class="row"><button class="btn main" id="s-conn">Connect and sync</button></div>
   </div>
   <details style="margin-top:22px"><summary>How to connect my own Sheet</summary>
@@ -441,7 +442,13 @@ function dayPic(t){
   return PICS[n>2?a[N%n]:N%n]}
 const figNow=()=>PICS.find(x=>x.k===cfg.fig)||dayPic(Date.now());
 let rows=get('rows',[]);           // {id,s,min,cat,act,sum,raw,u,syn,del}
-const saveCfg=()=>put('cfg',cfg), saveRows=()=>put('rows',rows);
+/* Goals go one way: the main device (the phone) sends them, and a computer on the same Sheet copies them and never sends its own. */
+const isMain=()=>cfg.role?cfg.role==='main':matchMedia('(pointer:coarse)').matches;
+const follows=()=>cfg.linked&&!isMain()&&(cfg.role==='follow'||!!cfg.lead);   // lead: a main device has sent its goals
+const snap=()=>JSON.stringify([cfg.goals,cfg.vis,cfg.big,cfg.ticks]);
+let seen=snap();
+function saveCfg(){const ok=put('cfg',cfg),n=snap();if(n!==seen){seen=n;pushSettings()}return ok}
+const saveRows=()=>put('rows',rows);
 const live=()=>rows.filter(r=>!r.del).sort((a,b)=>a.s-b.s);
 const end=r=>r.s+r.min*MIN;
 /* one record can be running. It grows until you finish, start something else, or 4 hours pass */
@@ -1283,7 +1290,7 @@ $('r-copy').onclick=()=>copy($('r-text').value,'Report copied.');
 $('r-send').onclick=async()=>{const text=$('r-text').value;if(!navigator.share)return copy(text,'Report copied. Paste it into WhatsApp or email.');try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')copy(text,'Report copied. Paste it into WhatsApp or email.')}};
 
 /* ---------- Google Sheet ---------- */
-let busy=false,again=false,syncErr='';
+let busy=false,again=false,syncErr='',connecting=false;
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/)?(macros\/)?[\w./-]+\/exec$/.test(u);
 async function call(body){
   const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify({key:cfg.key,...body})});  // plain text body, so no preflight
@@ -1302,32 +1309,54 @@ async function sync(){
   busy=false;drawSync();if(ok&&(again||rows.some(r=>!r.syn&&!r.live))){again=false;sync()}
 }
 const safeG=x=>{try{const o=JSON.parse(x||'{}');return Object.fromEntries(Object.entries(o).filter(([k])=>/^g\w+$/.test(k)).map(([k,v])=>[k,+v||0]))}catch{return{}}};
-const prefs=()=>({action:'settings',goals:cfg.goals,remind:{on:cfg.remind,every:cfg.interval,from:cfg.from,to:cfg.to,offset:-new Date().getTimezoneOffset(),link:location.href.split(/[?#]/)[0]}});
+/* ticks travel as a start date and one bit per day, because the Sheet script can hold about 9 KB */
+const dn=d=>Math.round(Date.parse(d+'T00:00Z')/864e5),nd=n=>new Date(n*864e5).toISOString().slice(0,10);
+const packT=t=>{const a=Object.keys(t).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).map(dn).sort((x,y)=>x-y);if(!a.length)return'';let b=0n;for(const n of a)b|=1n<<BigInt(n-a[0]);return a[0]+'.'+b.toString(16)};
+const openT=x=>{const m=/^(\d{5})\.([0-9a-f]{1,2000})$/.exec(x||'');if(!m)return[];const b=BigInt('0x'+m[2]).toString(2),o=[];for(let i=0;i<b.length;i++)if(b[b.length-1-i]==='1')o.push(nd(+m[1]+i));return o};
+const shared=()=>!isMain()?cfg.goals:[...cfg.goals,{id:'_s',main:1,vis:cfg.vis,big:cfg.big,ticks:Object.fromEntries(cfg.goals.map(g=>[g.id,packT(cfg.ticks[g.id]||{})]).filter(x=>x[1]))}];
+function take(list){ // replace the goals here with the ones in the Sheet
+  const s=list.find(x=>x&&x.id==='_s')||{},ok=x=>x&&/^[a-z]\w*$/i.test(x.id);
+  if(!cfg.lead&&!isMain()&&(cfg.goals.length||cfg.vis.length||cfg.big.length))put('before',{goals:cfg.goals,vis:cfg.vis,big:cfg.big,ticks:cfg.ticks});   // one safety copy
+  cfg.goals=list.filter(x=>ok(x)&&Array.isArray(x.kw));cfg.vis=(s.vis||[]).filter(ok);cfg.big=(s.big||[]).filter(x=>ok(x)&&Array.isArray(x.steps));
+  cfg.ticks=Object.fromEntries(cfg.goals.map(g=>[g.id,Object.fromEntries(openT(s.ticks?.[g.id]).map(d=>[d,1]))]));
+  if(s.main)cfg.lead=1;seen=snap();put('cfg',cfg)}
+const prefs=()=>({action:'settings',goals:shared(),remind:{on:cfg.remind,every:cfg.interval,from:cfg.from,to:cfg.to,offset:-new Date().getTimezoneOffset(),link:location.href.split(/[?#]/)[0]}});
 async function pull(){
-  const j=await call({action:'load'}),names=Object.fromEntries(Object.entries(CATS).map(([k,v])=>[v,k])),have=new Map(rows.map(r=>[r.id,r]));
-  for(const x of j.rows){const o=have.get(x.id);if(o&&(!o.syn||o.u>=x.u))continue;have.set(x.id,{id:x.id,s:x.s,min:x.min,cat:names[x.type]||(names[x.type]=addCat(x.type))||'personal',act:x.act,sum:x.sum,raw:x.raw,u:x.u,g:safeG(x.g),syn:true})}
-  if(!cfg.goals.length&&Array.isArray(j.goals)){cfg.goals=j.goals.filter(g=>g&&/^g\w+$/.test(g.id)&&Array.isArray(g.kw));saveCfg()}
+  const j=await call({action:'load'}),names=Object.fromEntries(Object.entries(CATS).map(([k,v])=>[v,k])),have=new Map(rows.map(r=>[r.id,r])),main=isMain(),list=Array.isArray(j.goals)?j.goals:[],was=snap()+rows.length;
+  if(!main||connecting&&!rows.length)for(const x of j.rows){   // the main device takes nothing in, unless it is new and connecting
+const o=have.get(x.id);if(o&&(!o.syn||o.u>=x.u))continue;have.set(x.id,{id:x.id,s:x.s,min:x.min,cat:names[x.type]||(names[x.type]=addCat(x.type))||'personal',act:x.act,sum:x.sum,raw:x.raw,u:x.u,g:safeG(x.g),syn:true})}
+  const none=!cfg.goals.length&&!cfg.vis.length&&!cfg.big.length;
+  if(main?connecting&&none:none||list.some(x=>x&&x.id==='_s'&&x.main))take(list);   // a new or emptied phone gets its goals back when it connects
   rows=[...have.values()];saveRows();
+  return{list,changed:was!==snap()+rows.length};
 }
+let fetching=false;
+async function refresh(){
+  if(!cfg.linked||document.hidden||fetching||!navigator.onLine)return;fetching=true;
+  try{const r=await pull();if(isMain()&&JSON.stringify(shared())!==JSON.stringify(r.list))await call(prefs());
+    if(r.changed&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select'))draw()}catch{}
+  fetching=false}
+setInterval(refresh,120000);
 function state(){const n=rows.filter(r=>!r.syn&&!r.live).length;return !cfg.linked?'Only on this device. Just for you.':busy?'Sending to your Google Sheet…':syncErr?`${syncErr} ${n} waiting. It will try again.`:n?`${n} waiting to send.`:'Saved in your Google Sheet.'}
 function drawSync(){$('sync').textContent=$('s-state').textContent=state()}
+$('s-role').onchange=()=>{cfg.role=$('s-role').value;saveCfg();refresh();toast(isMain()?'This device now sends its goals.':'This device now copies goals from your phone.')};
 $('s-conn').onclick=async()=>{
   cfg.url=$('s-url').value.trim();cfg.key=$('s-key').value.trim();saveCfg();
   if(!okUrl(cfg.url))return toast('The link should start with https://script.google.com and end with /exec.');
   if(!cfg.key)return toast('Paste the key from the Connect tab of your Sheet.');
   $('s-conn').disabled=true;$('s-conn').textContent='Connecting…';
-  try{await pull();await call(prefs());cfg.linked=true;saveCfg();syncErr='';toast('Connected to your Google Sheet.');draw();sync()}
+  connecting=true;try{const r=await pull();if(isMain()||!r.list.length)await call(prefs());cfg.linked=true;saveCfg();syncErr='';toast('Connected to your Google Sheet.');draw();sync()}
   catch(e){toast(e instanceof TypeError?'Could not reach that link. Check your internet, and that access is set to Anyone.':e.message)}
-  $('s-conn').disabled=false;$('s-conn').textContent='Connect and sync';
+  connecting=false;$('s-conn').disabled=false;$('s-conn').textContent='Connect and sync';
 };
-let pt;function pushSettings(){if(!cfg.linked)return;clearTimeout(pt);pt=setTimeout(()=>call(prefs()).catch(()=>toast('Your settings did not reach your Sheet. Tap Connect and sync to retry.')),1200)}
+let pt;function pushSettings(){if(!cfg.linked)return;clearTimeout(pt);if(follows()){pt=setTimeout(()=>{toast('Goals here come from your phone. Change them there.');refresh()},1200);return}pt=setTimeout(()=>call(prefs()).catch(()=>toast('Your settings did not reach your Sheet. Tap Connect and sync to retry.')),1200)}
 
 /* ---------- settings ---------- */
 function drawSettings(){
   $('s-oldrm').hidden=!(fromRoad().length||cfg.big.length||cfg.vision);
   $('s-ui').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===cfg.ui));
   $('s-name').value=cfg.name;$('s-look').value=cfg.look;$('s-tone').value=cfg.tone;drawSw();$('s-fig').innerHTML=[['day','A different one every day'],...PICS.map(x=>[x.k,x.n]),['own','My own picture']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('s-fig').value=cfg.fig;$('s-figw').hidden=cfg.look==='calm';ownUI();$('s-int').value=cfg.interval;$('s-lang').value=cfg.lang;$('s-url').value=cfg.url;$('s-key').value=cfg.key;
-  $('s-rem').checked=cfg.remind;$('s-from').value=cfg.from;$('s-to').value=cfg.to;$('s-hours').hidden=!cfg.remind;$('s-rules').value=cfg.rules;
+  $('s-role').value=isMain()?'main':'follow';$('s-rem').checked=cfg.remind;$('s-from').value=cfg.from;$('s-to').value=cfg.to;$('s-hours').hidden=!cfg.remind;$('s-rules').value=cfg.rules;
   $('s-tn').textContent=Object.keys(CATS).map(k=>k in CAT0?k:CATS[k]).join(', ');
   $('s-cats').innerHTML=Object.entries(CATS).map(([k,v],i)=>`<li><span>${v}</span>${k in CAT0?'':`<button data-x="${k}" aria-label="Remove ${v}">Remove</button>`}<button data-up="${k}" aria-label="Move ${v} up"${i?'':' disabled'}>&#8593;</button></li>`).join('');
   $('targets').innerHTML=Object.entries(CATS).map(([k,v])=>{const t=cfg.targets[k]||{};return `<div class="tg"><span><i class="dot c-${k}"></i>${v}</span><select data-k="${k}" data-f="dir" aria-label="${v} target kind"><option value="">No target</option><option value="min"${t.dir==='min'?' selected':''}>At least</option><option value="max"${t.dir==='max'?' selected':''}>At most</option></select><input data-k="${k}" data-f="h" type="number" inputmode="decimal" min="0" max="168" step="0.5" placeholder="hrs" value="${t.h||''}" aria-label="${v} hours a week"${t.dir?'':' disabled'}></div>`}).join('');
@@ -1406,12 +1435,12 @@ function show(v){view=v;for(const x of ['today','goals','review','settings'])$('
 let shown=day0(Date.now());
 // after midnight, Review opens on the new day unless another day was chosen
 setInterval(()=>{if(view!=='today')return;const d=day0(Date.now());if(d!==shown){if(wk===p0(mode,shown)){wk=p0(mode,d);pick=null}shown=d;drawToday()}else{const m=running()?.min;drawNow();running()?.min!==m?drawToday():drawSlab()}},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='today')drawToday();sync()}});
-addEventListener('online',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='today')drawToday();sync();refresh()}});
+addEventListener('online',()=>{sync();refresh()});
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 cards($('v-settings'));{const w=document.createElement('div');w.className='set-cols';w.append(...[...$('v-settings').children].slice(1));$('v-settings').append(w);twoCol(w)}
-setLook();show('today');sync();
+setLook();show('today');sync();refresh();
 if(cfg.fig==='day'&&cfg.look!=='calm')setTimeout(()=>{new Image().src=dayPic(addDays(Date.now(),1)).f},3000);   // tomorrow's picture is ready even offline
 try{if(sessionStorage.getItem('at')){sessionStorage.removeItem('at');show('settings')}}catch{}
 </script>
